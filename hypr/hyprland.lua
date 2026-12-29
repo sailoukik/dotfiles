@@ -15,6 +15,7 @@ dofile(modules_dir .. "keybinds.lua")
 dofile(modules_dir .. "scratchpad.lua")
 dofile(modules_dir .. "realms.lua")
 dofile(modules_dir .. "senses.lua")
+dofile(modules_dir .. "saga.lua")
 dofile(modules_dir .. "uru.lua")
 
 -- >>> Brain Shell Startup >>>

@@ -43,3 +43,6 @@ hl.config({
 		},
 	},
 })
+
+-- If the lock screen ever crashes, hyprlock may take over the locked session
+hl.config({ misc = { allow_session_lock_restore = true } })

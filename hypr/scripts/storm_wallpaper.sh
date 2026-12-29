@@ -30,8 +30,12 @@ image() {
     if [ "$1" = day ]; then echo "$WALLS/thor_wallpaper.jpg"; else echo "$WALLS/thor_$1.jpg"; fi
 }
 
+# Tells Brain_Shell which picture to add depth to (LivingWallpaper.qml)
+tell() { [ "$(cat "$RUN/thor_wallpaper" 2>/dev/null)" = "$1" ] || echo "$1" > "$RUN/thor_wallpaper"; }
+
 # Sweep in from the top right, where the lightning starts
 show() {
+    tell "$(image "$1")"
     swww img "$(image "$1")" --transition-type grow --transition-pos 0.85,1.0 \
         --transition-duration 2 --transition-fps 60
 }
@@ -51,6 +55,7 @@ watch() {
     last="$(phase)"
     show "$last"
     while sleep "${STORM_POLL:-60}" 9>&-; do
+        is_ours || tell none
         now="$(phase)"
         [ "$now" = "$last" ] && continue
         last="$now"

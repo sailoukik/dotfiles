@@ -78,7 +78,16 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **ᚦ Elder Futhark Norse Starship Prompt & Fastfetch Mjölnir ASCII**:
   Prompt utilizing authentic runes (`ᚦ` Thurisaz for user might, `ᛋ` Sowilo for lightning execution status, `ᚱ` Raido for path journey) alongside a minimalist ASCII Mjölnir system spec card.
 
-* **🔒 Bifrost Lockscreen (`hyprlock`)**:
+* **⚒ Mjölnir Lock Screen**:
+  The hammer slams down when you lock, a rune lights up for each character you type, and a wrong password leaves it unmoved: *You are not worthy*. Hyprland itself keeps the session locked, and `hyprlock` takes over if anything goes wrong. `Plain lock` switches to it by hand.
+
+* **🏔 Living Wallpaper**:
+  Thor, the lightning and the army move at different depths as the pointer crosses the bare desktop. Draws nothing while the pointer is still or over a window, and rests in Odin's Sleep and Worthy Mode.
+
+* **ᛊ Saga (`Super + S`)**:
+  Your day told as a Norse saga: screen time, top apps, your commits and screenshots. Use the arrow keys for earlier days. Only app names and times are noted, in `~/.local/state/thor/saga`, and nothing leaves the computer.
+
+* **🔒 Bifrost Lockscreen (`hyprlock`, the fallback)**:
   Heavy Gaussian-blurred storm backdrop, golden runic clock, and glowing dual-gradient input field with authentic worthiness dialogues.
 
 ---
@@ -119,7 +128,8 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | `Print` | **Lightning Screenshot** to Clipboard *(Drag, Click a Window, or Enter for Full Screen)* |
 | `Super + Print` | Lightning Screenshot Saved to `~/Pictures/Screenshots` |
 | `Shift + Print` | Save the Whole Monitor |
-| `Super + L` | Lock Screen with Hyprlock *(+ Mjölnir Strike Sound)* |
+| `Super + L` | **Mjölnir Lock Screen** |
+| `Super + S` | **Saga** of Your Day |
 | `Super + Shift + S` | Toggle Thor Atmospheric Screen Shader |
 | `Super + Shift + O` | Toggle Odin's Sleep Battery Mode |
 | `Super + Shift + W` | Toggle Worthy Mode (Maximum Performance) |
@@ -174,9 +184,10 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── scratchpad.lua      # Bifrost drop-down terminal
 │   │   ├── realms.lua          # Border colors for each workspace
 │   │   ├── senses.lua          # Window sounds and hammer throw
+│   │   ├── saga.lua            # Notes the focused app for the saga
 │   │   └── uru.lua             # Metal window frame settings
-│   ├── assets/                 # Uru metal frame artwork
-│   ├── quickshell/storm_shot/  # Lightning screenshot overlay
+│   ├── assets/                 # Metal frame, hammer and wallpaper depth map
+│   ├── quickshell/             # Screenshot overlay, saga card, lock screen, parallax shader
 │   ├── shaders/                # 🌌 GLES 3.0 Post-Processing Shaders
 │   │   ├── thor_vibrance.frag  # Atmospheric color grading & storm vignette
 │   │   └── lightning_flash.frag# High-intensity 60ms thunder strobe
@@ -190,7 +201,8 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── storm_wallpaper.sh  # Time-of-day wallpapers
 │   │   ├── uru_borders.sh      # Build and load the metal frame plugin
 │   │   ├── screenshot.sh       # Screenshot capture and saving
-│   │   └── lock.sh             # Mjölnir sound-enhanced session lock
+│   │   └── lock.sh             # Mjölnir lock screen with hyprlock as fallback
+│   │   ├── saga.sh, saga.py    # Saga card and its numbers
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects
 │   │   ├── thunder_strike.wav  # Dual-phase lightning boom & sub-bass rumble
 │   │   ├── electric_snap.wav   # Static electric discharge

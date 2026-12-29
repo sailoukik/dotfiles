@@ -1,11 +1,12 @@
 diff --git a/src/config/hypridle.conf b/src/config/hypridle.conf
-index c55f2e4..b8e931a 100644
+index c55f2e4..be89839 100644
 --- a/src/config/hypridle.conf
 +++ b/src/config/hypridle.conf
-@@ -1,8 +1,8 @@
+@@ -1,8 +1,9 @@
  general {
 -    lock_cmd = pidof hyprlock || ([ -f ~/.config/Brain_Shell/hyprlock.conf ] && hyprlock -c ~/.config/Brain_Shell/hyprlock.conf) || ([ -f ${BRAIN_SHELL_INSTALL_DIR:-$HOME/.local/src/Brain_Shell}/src/config/hyprlock.conf ] && hyprlock -c ${BRAIN_SHELL_INSTALL_DIR:-$HOME/.local/src/Brain_Shell}/src/config/hyprlock.conf) || hyprlock       # avoid starting multiple hyprlock instances.
-+    lock_cmd = pidof hyprlock || hyprlock -c ~/.config/hypr/hyprlock.conf
++    lock_cmd = ~/.config/hypr/scripts/lock.sh quiet
++    inhibit_sleep = 3    # do not sleep until the screen is really locked
      before_sleep_cmd = loginctl lock-session    # lock before suspend.
 -    after_sleep_cmd = hyprctl dispatch dpms on  # to avoid having to press a key twice to turn on the display.
 -#   after_sleep_cmd = hyprctl dispatch dpms on  # to avoid having to press a key twice to turn on the display.
@@ -14,7 +15,7 @@ index c55f2e4..b8e931a 100644
  }
  
  listener {
-@@ -18,10 +18,10 @@ listener {
+@@ -18,10 +19,10 @@ listener {
  
  listener {
      timeout = 360                                                    # 6min
@@ -2071,3 +2072,138 @@ index 888ca3d..6f98cfb 100644
 +    }
  }
 \ No newline at end of file
+diff --git a/src/windows/LivingWallpaper.qml b/src/windows/LivingWallpaper.qml
+new file mode 100644
+index 0000000..2d6fdac
+--- /dev/null
++++ b/src/windows/LivingWallpaper.qml
+@@ -0,0 +1,101 @@
++import QtQuick
++import Quickshell
++import Quickshell.Io
++import Quickshell.Wayland
++import "../services"
++
++// Depth parallax for the Thor wallpapers. Sits on top of swww, which still draws
++// the wallpaper and its transitions. Only redraws while the pointer moves over
++// bare desktop, and hides itself for any wallpaper without a depth map.
++PanelWindow {
++    id: root
++
++    readonly property string hypr: Quickshell.env("HOME") + "/.config/hypr"
++    readonly property string run:  Quickshell.env("XDG_RUNTIME_DIR")
++    property string wallpaper: "" // the one on show here, empty while hidden
++    property string pending:   ""
++    property bool   still:     false
++
++    anchors { left: true; right: true; top: true; bottom: true }
++    exclusionMode: ExclusionMode.Ignore
++    color: "transparent"
++    visible: wallpaper !== ""
++    WlrLayershell.layer: WlrLayer.Background
++    WlrLayershell.namespace: "thor-living-wallpaper"
++
++    // Written by hypr/scripts/storm_wallpaper.sh
++    FileView {
++        path: root.run + "/thor_wallpaper"
++        watchChanges: true
++        printErrors: false
++        onFileChanged: reload()
++        onLoaded: {
++            const next = text().trim()
++            root.pending = /\/thor_(wallpaper|dawn|dusk|night)\.jpg$/.test(next) ? next : ""
++            if (root.pending === root.wallpaper) return
++            root.wallpaper = "" // uncover swww for its transition
++            settle.restart()
++        }
++    }
++    Timer {
++        id: settle
++        interval: 2600
++        onTriggered: root.wallpaper = root.pending
++    }
++    Connections {
++        target: WallpaperService
++        function onWallpaperApplied(path) { settle.stop(); root.pending = ""; root.wallpaper = "" }
++    }
++
++    // No movement in Odin's Sleep or Worthy Mode
++    FileView {
++        path: root.run + "/thor_power_mode"
++        watchChanges: true
++        printErrors: false
++        onFileChanged: reload()
++        onLoaded: root.still = text().trim() !== "thor"
++    }
++
++    HoverHandler { id: hover; enabled: !root.still }
++
++    Image {
++        id: picture
++        visible: false
++        source: root.wallpaper ? "file://" + root.wallpaper : ""
++        sourceSize.height: Math.round(root.height * (root.screen?.devicePixelRatio ?? 1))
++        asynchronous: true
++        cache: false
++        smooth: true
++    }
++    Image {
++        id: depthMap
++        visible: false
++        source: root.wallpaper ? "file://" + root.hypr + "/assets/thor_depth.png" : ""
++        smooth: true
++    }
++
++    ShaderEffect {
++        id: effect
++        anchors.fill: parent
++        readonly property bool ready: picture.status === Image.Ready && depthMap.status === Image.Ready
++        visible: ready
++        opacity: ready ? 1 : 0
++        Behavior on opacity { NumberAnimation { duration: 600 } }
++
++        // -1 to 1 from the middle of the screen, back to the middle when covered
++        property real px: hover.hovered && !root.still ? hover.point.position.x / root.width * 2 - 1 : 0
++        property real py: hover.hovered && !root.still ? hover.point.position.y / root.height * 2 - 1 : 0
++        Behavior on px { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
++        Behavior on py { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
++
++        property var source: picture
++        property var depth: depthMap
++        property vector2d shift: Qt.vector2d(px * 0.016, py * 0.012)
++        property vector2d crop: {
++            const screenRatio = root.width / Math.max(1, root.height)
++            const imageRatio = picture.implicitWidth / Math.max(1, picture.implicitHeight)
++            return screenRatio < imageRatio ? Qt.vector2d(screenRatio / imageRatio, 1) : Qt.vector2d(1, imageRatio / screenRatio)
++        }
++        fragmentShader: "file://" + root.hypr + "/quickshell/living/living.frag.qsb"
++    }
++}
+diff --git a/src/windows/ShellHost.qml b/src/windows/ShellHost.qml
+index d3fd7dd..8be2da0 100644
+--- a/src/windows/ShellHost.qml
++++ b/src/windows/ShellHost.qml
+@@ -46,6 +46,14 @@ ShellRoot {
+         }
+     }
+ 
++    // Pauses the saga's screen time while you are away (hypr/modules/saga.lua).
++    // Playing a video counts as being here.
++    IdleMonitor {
++        timeout: 120
++        respectInhibitors: true
++        onIsIdleChanged: Quickshell.execDetached(["hyprctl", "eval", "thor_idle = " + isIdle])
++    }
++
+     // ── OSD Triggers ──────────────────────────────────────────────────────────
+     property bool _isBooting: true
+     Timer {
+@@ -113,6 +121,8 @@ ShellRoot {
+                 StrutWindow { screen: modelData; edge: "left"; reserveSpace: Math.round(Theme.borderWidth * localScale) * 2 }
+                 StrutWindow { screen: modelData; edge: "right"; reserveSpace: Math.round(Theme.borderWidth * localScale) * 2 }
+                 
++                LivingWallpaper { screen: modelData }
++
+                 // The morphing unified screen frame
+                 DynamicSurface {
+                     screen: modelData
