@@ -24,6 +24,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **ᚠ Rune Workspaces**:
   Workspaces 1-10 appear in the bar as the first ten Elder Futhark runes: `ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ`. Gold is active, cyan is in use, red wants attention. Part of the [Brain_Shell patch](brain_shell/README.md).
 
+* **ᛞ Storm Wallpapers**:
+  The Thor sky changes through the day: rose dawn (05:00), blue storm (08:00), violet and gold dusk (17:00), and an aurora at night (20:00). A wallpaper you pick yourself is left alone. Try one with `~/.config/hypr/scripts/storm_wallpaper.sh dusk`.
+
 * **✨ Electric Cyan Shadow Glow & Focus Dimming**:
   Active windows project an electric neon aura (`0x8800E5FF`, 24px range) that blooms smoothly onto the workspace, while inactive windows are subtly dimmed (`dim_strength = 0.08`) so your focused task commands total visual attention.
 
@@ -166,6 +169,7 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── power_mode.sh       # Odin's Sleep and Worthy Mode
 │   │   ├── ragnarok.sh         # Low battery and overheating border alerts
 │   │   ├── heimdall.py         # Window, clipboard and file search
+│   │   ├── storm_wallpaper.sh  # Time-of-day wallpapers
 │   │   ├── screenshot.sh       # Sound-enhanced screenshot capture
 │   │   └── lock.sh             # Mjölnir sound-enhanced session lock
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects
