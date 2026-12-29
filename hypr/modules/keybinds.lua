@@ -64,6 +64,9 @@ hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.confi
 local overlay = os.getenv("HOME") .. "/.config/hypr/scripts/overlay.sh "
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd(overlay .. "overview"), { description = "Realms: Bifrost overview" })
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd(overlay .. "runes"), { description = "Thor: This shortcut tablet" })
-for _, name in ipairs({ "thor-overview", "thor-runes" }) do
+-- Mjolnir power menu, also on the power key (scripts/power_key.sh)
+hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(overlay .. "power"), { description = "Thor: Power menu" })
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd(overlay .. "power"), { description = "Thor: Power menu" })
+for _, name in ipairs({ "thor-overview", "thor-runes", "thor-power" }) do
 	hl.layer_rule({ name = name, match = { namespace = name }, blur = true, ignore_alpha = 0.2 })
 end

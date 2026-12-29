@@ -28,7 +28,7 @@ ShellRoot {
         WlrLayershell.namespace: "thor-runes"
 
         function keyName(key) {
-            const names = { "mouse:272": "Left drag", "mouse:273": "Right drag", grave: "`", slash: "/", period: ".", space: "Space", return: "Enter" }
+            const names = { xf86poweroff: "Power", "mouse:272": "Left drag", "mouse:273": "Right drag", grave: "`", slash: "/", period: ".", space: "Space", return: "Enter" }
             return names[key.toLowerCase()] ?? (key.length === 1 ? key.toUpperCase() : key[0].toUpperCase() + key.slice(1))
         }
 

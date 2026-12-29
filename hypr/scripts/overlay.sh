@@ -2,7 +2,7 @@
 # Open a Thor overlay from quickshell/, or close it if it is already open.
 # Overlays only run while they are on screen.
 #
-#   overlay.sh saga|overview|runes
+#   overlay.sh saga|overview|runes|power
 
 VIEW="$HOME/.config/hypr/quickshell/$1"
 [ -f "$VIEW/shell.qml" ] || { echo "No overlay called '$1'" >&2; exit 1; }

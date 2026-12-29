@@ -13,6 +13,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("udiskie")
 	hl.exec_cmd("$HOME/.config/hypr/scripts/uru_borders.sh load") -- Metal window frames
 	hl.exec_cmd("$HOME/.config/hypr/scripts/power_mode.sh watch") -- Odin's Sleep on battery
+	hl.exec_cmd("$HOME/.config/hypr/scripts/power_key.sh") -- Power key opens the Mjolnir menu
 	hl.exec_cmd("$HOME/.config/hypr/scripts/ragnarok.sh watch") -- Low battery and heat alerts
 end)
 

@@ -81,6 +81,12 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **🌈 Bifrost Overview (`Super + Tab`)**:
   All ten realms on the branches of Yggdrasil, with a preview of every window. Click a realm or window to travel there, or drag a window to throw it to another realm. Each window is captured once, so nothing keeps drawing.
 
+* **⚒ Mjölnir Power Menu (`Super + Escape` or the power key)**:
+  Lock, sleep, restart, shut down or log out from a ring of runes. Hold your choice while lightning charges the hammer, and let go early to cancel. Log out uses `hyprshutdown`, which closes apps properly first.
+
+* **🛡 Valhalla (`Super + Z`)**:
+  Brings back the last closed app, up to ten in a row. It starts the app again, so unsaved work and open tabs are not restored.
+
 * **ᚱ Shortcut Tablet (`Super + /`)**:
   A searchable list of every shortcut, read from the running Hyprland. Give a new bind a `description = "Apps: Name"` and it shows up by itself.
 
@@ -138,6 +144,8 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | `Super + S` | **Saga** of Your Day |
 | `Super + Tab` | **Bifrost Overview** of All Workspaces |
 | `Super + /` | Searchable **Shortcut Tablet** |
+| `Super + Escape` / Power Key | **Mjölnir Power Menu** *(Hold to Choose)* |
+| `Super + Z` | **Valhalla**: Bring Back the Last Closed App |
 | `Super + Shift + S` | Toggle Thor Atmospheric Screen Shader |
 | `Super + Shift + O` | Toggle Odin's Sleep Battery Mode |
 | `Super + Shift + W` | Toggle Worthy Mode (Maximum Performance) |
@@ -193,9 +201,10 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── realms.lua          # Border colors for each workspace
 │   │   ├── senses.lua          # Window sounds and hammer throw
 │   │   ├── saga.lua            # Notes the focused app for the saga
+│   │   ├── valhalla.lua        # Remembers closed apps
 │   │   └── uru.lua             # Metal window frame settings
 │   ├── assets/                 # Metal frame, hammer and wallpaper depth map
-│   ├── quickshell/             # Overview, shortcut tablet, saga, lock screen, screenshots, parallax shader
+│   ├── quickshell/             # Overview, power menu, shortcut tablet, saga, lock screen, screenshots, parallax shader
 │   ├── shaders/                # 🌌 GLES 3.0 Post-Processing Shaders
 │   │   ├── thor_vibrance.frag  # Atmospheric color grading & storm vignette
 │   │   └── lightning_flash.frag# High-intensity 60ms thunder strobe
@@ -210,7 +219,8 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── uru_borders.sh      # Build and load the metal frame plugin
 │   │   ├── screenshot.sh       # Screenshot capture and saving
 │   │   └── lock.sh             # Mjölnir lock screen with hyprlock as fallback
-│   │   ├── overlay.sh          # Open or close the saga, overview and shortcut tablet
+│   │   ├── overlay.sh          # Open or close the saga, overview, tablet and power menu
+│   │   ├── power_key.sh        # Hands the power key to the power menu
 │   │   ├── saga.py             # Numbers and verses for the saga card
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects
 │   │   ├── thunder_strike.wav  # Dual-phase lightning boom & sub-bass rumble
