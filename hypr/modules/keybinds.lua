@@ -70,3 +70,6 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.confi
 
 -- Odin's Sleep: switch battery mode by hand (Super + Shift + O)
 hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/power_mode.sh toggle"))
+
+-- Worthy Mode: effects off, performance profile (Super + Shift + W)
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/power_mode.sh worthy"))

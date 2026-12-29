@@ -36,6 +36,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **ᛟ Odin's Sleep Battery Mode**:
   Unplugging the charger stops the rotating border, drops shadows and lightens blur. Plugging back in restores the full storm with a lightning flash and thunder strike.
 
+* **ᛏ Worthy Mode**:
+  One key for gaming and compiling. Turns off animations, blur, shadows, gaps and rounding, and switches to the performance power profile. Leaving it restores the previous profile and effects. Changing the profile uses Brain_Shell's fan control helper and may ask for your password.
+
 * **🔊 Complete Tactile Audio Feedback**:
   Synthesized 44.1kHz sound effects wired into core desktop interactions:
   * **`thunder_strike.wav`**: Terminal launch strike.
@@ -89,6 +92,7 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | `Super + L` | Lock Screen with Hyprlock *(+ Mjölnir Strike Sound)* |
 | `Super + Shift + S` | Toggle Thor Atmospheric Screen Shader |
 | `Super + Shift + O` | Toggle Odin's Sleep Battery Mode |
+| `Super + Shift + W` | Toggle Worthy Mode (Maximum Performance) |
 | `Super + Left / Right Mouse Drag` | Move / Resize Window |
 
 ---
@@ -144,7 +148,7 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── launch_kitty.sh     # Terminal summoner (Sound + Flash + Launch)
 │   │   ├── thunder_flash.sh    # Lightning strobe controller
 │   │   ├── toggle_shader.sh    # Atmospheric shader toggle
-│   │   ├── power_mode.sh       # Odin's Sleep battery mode
+│   │   ├── power_mode.sh       # Odin's Sleep and Worthy Mode
 │   │   ├── screenshot.sh       # Sound-enhanced screenshot capture
 │   │   └── lock.sh             # Mjölnir sound-enhanced session lock
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects
