@@ -87,6 +87,7 @@ watch() {
         if [ -z "$now" ]; then
             [ -n "$reasons" ] && restore
         else
+            [ -z "$reasons" ] && "$HOME/.config/hypr/scripts/feats.py" note ragnarok 9>&-
             [[ "$now" == *battery* && "$reasons" != *battery* ]] &&
                 notify-send -u critical -a "Thor Hyprland" "ᚺ Ragnarok Nears" "Battery is at $(cat "$BATTERY/capacity")%. Plug in soon." -i battery-caution
             [[ "$now" == *heat* && "$reasons" != *heat* ]] &&

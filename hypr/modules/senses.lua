@@ -24,6 +24,7 @@ for i = 1, 10 do
 		if not hl.get_active_window() then return end
 		play("hammer_throw", 0.6)
 		hl.dispatch(hl.dsp.window.move({ workspace = i }))
+		hl.exec_cmd(hypr .. "scripts/feats.py note throw")
 		if thor_mode ~= "worthy" then hl.exec_cmd("sleep 0.3; " .. hypr .. "scripts/thunder_flash.sh") end
 	end, { description = "Realms: Throw window to a realm" })
 end

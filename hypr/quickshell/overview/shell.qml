@@ -52,6 +52,7 @@ ShellRoot {
             Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${id}, follow = false, window = "address:0x${address}" })`)
             if (mode.text().trim() !== "worthy")
                 Quickshell.execDetached(["pw-play", "--volume", "0.6", hypr + "/sounds/hammer_throw.wav"])
+            Quickshell.execDetached([hypr + "/scripts/feats.py", "note", "throw"])
             settle.restart()
         }
 

@@ -57,5 +57,6 @@ end)
 
 hl.bind("SUPER + Z", function()
 	local command = table.remove(fallen)
+	if command then hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/feats.py note revive") end
 	hl.exec_cmd(command or "notify-send -a 'Thor Hyprland' 'ᛟ Valhalla is empty' 'No closed app to bring back'")
 end, { description = "Windows: Bring back the last closed app" })

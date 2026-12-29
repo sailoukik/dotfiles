@@ -87,6 +87,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **🛡 Valhalla (`Super + Z`)**:
   Brings back the last closed app, up to ten in a row. It starts the app again, so unsaved work and open tabs are not restored.
 
+* **🏆 Feats of Thor (`Super + G`)**:
+  Eighteen achievements for commits, streaks, hammer throws, screenshots, days of saga and staying clear of Ragnarok. A new one brings a gold banner and thunder, which waits while you are in Worthy Mode or locked. Add your own in `scripts/feats.py`.
+
 * **ᚱ Shortcut Tablet (`Super + /`)**:
   A searchable list of every shortcut, read from the running Hyprland. Give a new bind a `description = "Apps: Name"` and it shows up by itself.
 
@@ -144,6 +147,7 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | `Super + S` | **Saga** of Your Day |
 | `Super + Tab` | **Bifrost Overview** of All Workspaces |
 | `Super + /` | Searchable **Shortcut Tablet** |
+| `Super + G` | **Feats of Thor** |
 | `Super + Escape` / Power Key | **Mjölnir Power Menu** *(Hold to Choose)* |
 | `Super + Z` | **Valhalla**: Bring Back the Last Closed App |
 | `Super + Shift + S` | Toggle Thor Atmospheric Screen Shader |
@@ -201,10 +205,11 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── realms.lua          # Border colors for each workspace
 │   │   ├── senses.lua          # Window sounds and hammer throw
 │   │   ├── saga.lua            # Notes the focused app for the saga
+│   │   ├── feats.lua           # Checks for new feats
 │   │   ├── valhalla.lua        # Remembers closed apps
 │   │   └── uru.lua             # Metal window frame settings
 │   ├── assets/                 # Metal frame, hammer and wallpaper depth map
-│   ├── quickshell/             # Overview, power menu, shortcut tablet, saga, lock screen, screenshots, parallax shader
+│   ├── quickshell/             # Overview, power menu, shortcut tablet, saga, feats, lock screen, screenshots, parallax shader
 │   ├── shaders/                # 🌌 GLES 3.0 Post-Processing Shaders
 │   │   ├── thor_vibrance.frag  # Atmospheric color grading & storm vignette
 │   │   └── lightning_flash.frag# High-intensity 60ms thunder strobe
@@ -219,8 +224,9 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── uru_borders.sh      # Build and load the metal frame plugin
 │   │   ├── screenshot.sh       # Screenshot capture and saving
 │   │   └── lock.sh             # Mjölnir lock screen with hyprlock as fallback
-│   │   ├── overlay.sh          # Open or close the saga, overview, tablet and power menu
+│   │   ├── overlay.sh          # Open or close the saga, feats, overview, tablet and power menu
 │   │   ├── power_key.sh        # Hands the power key to the power menu
+│   │   ├── feats.py            # Feats, their goals and progress
 │   │   ├── saga.py             # Numbers and verses for the saga card
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects
 │   │   ├── thunder_strike.wav  # Dual-phase lightning boom & sub-bass rumble
