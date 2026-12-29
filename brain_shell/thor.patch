@@ -349,6 +349,126 @@ index ac7a15c..d3eb561 100644
 +    shadow_passes = 1
 +    shadow_size = 2
  }
+diff --git a/src/modules/Left/Workspaces.qml b/src/modules/Left/Workspaces.qml
+index fa5a1d5..acbb30a 100644
+--- a/src/modules/Left/Workspaces.qml
++++ b/src/modules/Left/Workspaces.qml
+@@ -56,6 +56,11 @@ Rectangle {
+ 
+     // --- 2. LOGIC: Raw Event Listener ---
+     property bool isScratchpad: false
++    property string scratchpadName: "magic"
++
++    // Workspaces 1-10 as the first ten Elder Futhark runes, in their
++    // traditional order (Fehu, Uruz, Thurisaz, Ansuz, Raido, ...)
++    readonly property var runes: ["ᚠ", "ᚢ", "ᚦ", "ᚨ", "ᚱ", "ᚲ", "ᚷ", "ᚹ", "ᚺ", "ᚾ"]
+     
+     property bool scrollBusy: false
+ 
+@@ -74,7 +79,7 @@ Rectangle {
+             root.scrollBusy = true;
+             scrollCooldown.restart();
+             // Fetch and sort occupied workspace IDs numerically
+-            let occupied = Hyprland.workspaces.values.map(w => w.id).sort((a, b) => a - b);
++            let occupied = Hyprland.workspaces.values.map(w => w.id).filter(id => id > 0).sort((a, b) => a - b);
+             if (occupied.length === 0) return; // Safety check
+ 
+             let currentId = Hyprland.focusedWorkspace?.id || occupied[0];
+@@ -104,6 +109,7 @@ Rectangle {
+                 
+                 // If name is not empty, scratchpad is open.
+                 root.isScratchpad = (wsName !== "");
++                if (wsName.startsWith("special:")) root.scratchpadName = wsName.slice(8);
+             }
+             
+             // 2. Reset when switching to a normal workspace
+@@ -114,11 +120,11 @@ Rectangle {
+     }
+     
+     
+-    // --- 3. Workspace Dots ---
++    // --- 3. Workspace Runes ---
+     Row {
+         id: workspaceRow
+         anchors.centerIn: parent
+-        spacing: Math.round(Theme.wsSpacing * localScale)
++        spacing: Math.round(4 * localScale)
+ 
+         // Logic: Fade out dots when Scratchpad is active
+         opacity: root.isScratchpad ? 0 : 1
+@@ -139,20 +145,33 @@ Rectangle {
+                 property bool isUrgent:   ws !== undefined && ws.urgent
+ 
+ 
+-                height: Math.round(Theme.wsDotSize * localScale)
++                height: Math.round(20 * localScale)
+                 radius: height / 2
+-                width: isActive ? Math.round(Theme.wsActiveWidth * localScale) : Math.round(Theme.wsDotSize * localScale)
+-                
+-                color: {
+-                    if (isActive)   return Theme.wsActive
+-                    if (isUrgent)   return Theme.wsUrgent
+-                    if (isOccupied) return Theme.wsOccupied
+-                    return Theme.wsEmpty
+-                }
++                width: Math.round((isActive ? 26 : 13) * localScale)
++
++                // Only the active workspace gets a pill behind its rune
++                color: isActive ? "#1E3A5F" : "transparent"
++                border.width: isActive ? 1 : 0
++                border.color: "#00F0FF"
+ 
+                 Behavior on width { NumberAnimation { duration: Anim.normal; easing.type: Anim.outBack; easing.overshoot: Anim.globalOvershoot; easing.amplitude: Anim.globalAmplitude; easing.period: Anim.globalPeriod} }
+                 Behavior on color { ColorAnimation { duration: Anim.normal} }
+ 
++                Text {
++                    anchors.centerIn: parent
++                    text: root.runes[index]
++                    font.family: "Noto Sans Runic"
++                    font.pixelSize: Math.round((text === "ᚲ" ? 22 : 15) * localScale) // Kaunan is drawn small
++                    font.bold: dot.isActive
++                    color: {
++                        if (dot.isActive)   return "#FFD700" // Asgard Gold
++                        if (dot.isUrgent)   return "#FF5555" // Ragnarok Red
++                        if (dot.isOccupied) return "#00F0FF" // Electric Cyan
++                        return Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.3)
++                    }
++                    Behavior on color { ColorAnimation { duration: Anim.normal} }
++                }
++
+                 // --- Urgent pulse ---
+                 SequentialAnimation {
+                     running: dot.isUrgent && !dot.isActive
+@@ -193,7 +212,7 @@ Rectangle {
+         id: overlay
+         anchors.fill: parent
+         radius: root.radius
+-        color: Theme.wsOverlay
++        color: root.scratchpadName === "bifrost" ? "#1A365D" : Theme.wsOverlay
+         z: 99
+         
+         // Logic: Fade in overlay when Scratchpad is active
+@@ -203,15 +222,17 @@ Rectangle {
+         Behavior on opacity { NumberAnimation { duration: Anim.normal} }
+         
+         Text {
++            readonly property bool bifrost: root.scratchpadName === "bifrost"
+             anchors.centerIn: parent
+-            text: "" 
+-            color: Theme.text
++            text: bifrost ? "ᛒ ᛁ ᚠ ᚱ ᛟ ᛊ ᛏ" : ""
++            color: bifrost ? "#FFD700" : Theme.text
++            font.family: bifrost ? "Noto Sans Runic" : "JetBrainsMono Nerd Font"
+             font.pixelSize: Math.round(14 * localScale)
+         }
+         
+         MouseArea {
+             anchors.fill: parent
+-            onClicked:  root.dispatchWorkspace("magic", true)
++            onClicked:  root.dispatchWorkspace(root.scratchpadName, true)
+         }
+     }
+ }
 diff --git a/src/modules/Right/Fan.qml b/src/modules/Right/Fan.qml
 new file mode 100644
 index 0000000..5f3212c

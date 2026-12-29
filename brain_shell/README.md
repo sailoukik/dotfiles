@@ -5,6 +5,7 @@
 - Mjölnir notification toast
 - Thor borders and gaps left under Hyprland's control
 - Fan control module
+- Elder Futhark rune workspaces (needs `noto-fonts` for the runes)
 - Idle and lockscreen config, with screen-off fixed for Lua Hyprland
 - Launcher spinner no longer animates while hidden (about 20% of a CPU core saved)
 

@@ -21,6 +21,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
   * **Deep Thunder Blue** (`#1A365D`)
   * **Bifrost Prismatic Violet** (`#9B51E0`)
 
+* **ᚠ Rune Workspaces**:
+  Workspaces 1-10 appear in the bar as the first ten Elder Futhark runes: `ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ`. Gold is active, cyan is in use, red wants attention. Part of the [Brain_Shell patch](brain_shell/README.md).
+
 * **✨ Electric Cyan Shadow Glow & Focus Dimming**:
   Active windows project an electric neon aura (`0x8800E5FF`, 24px range) that blooms smoothly onto the workspace, while inactive windows are subtly dimmed (`dim_strength = 0.08`) so your focused task commands total visual attention.
 
