@@ -82,7 +82,7 @@ chmod +x "$DOTFILES_DIR"/hypr/scripts/*.sh 2>/dev/null || true
 
 # Optional apps used by keybinds and autostart (report only, never installs)
 MISSING=()
-for cmd in udiskie yazi thunar flatpak; do
+for cmd in udiskie yazi thunar flatpak fd cliphist wl-copy python3; do
     command -v "$cmd" >/dev/null 2>&1 || MISSING+=("$cmd")
 done
 if command -v flatpak >/dev/null 2>&1 && ! flatpak info com.yacreader.YACReader >/dev/null 2>&1; then

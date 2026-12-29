@@ -30,6 +30,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **⚡ Custom Thor Rofi Launcher (`Super + R`)**:
   A floating centered modal with a translucent Midnight Storm container (`#0B0E14E6`), Electric Cyan perimeter border, Asgard Gold `⚡ Realm` prompt badge, and Mjölnir-styled selection pills.
 
+* **ᚺ Heimdall, the All-Seeing Search (`Super + Space`)**:
+  One menu for open windows, clipboard history and files in your home folder. Add `win`, `clip` or `file` to a search to narrow it. Hidden and git-ignored files are left out.
+
 * **🐱 Handcrafted Thor Kitty Terminal Theme**:
   Standalone `thor_theme.conf` featuring Asgard gold active tabs, electric cyan beam cursor, and high-contrast Norse terminal color palette.
 
@@ -78,6 +81,7 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | :--- | :--- |
 | `Super + Return` | **Summon Kitty Terminal** *(+ Lightning Flash & Thunder Strike)* |
 | `Super + R` | **Summon Realm Launcher (Rofi)** |
+| `Super + Space` | **Heimdall**: Search Windows, Clipboard & Files *(Alt + Enter opens a file's folder)* |
 | `Super + W` | Launch Brave Browser |
 | `Super + E` | Launch Thunar File Manager |
 | `Super + Shift + E` | Launch Yazi Terminal File Manager |
@@ -109,9 +113,9 @@ cd ~/dotfiles
 ```
 
 ### 2. Optional App Dependencies
-These back the file manager, comic reader and automount features:
+These back the file manager, comic reader, automount and Heimdall search features:
 ```bash
-sudo pacman -S --needed udiskie yazi thunar flatpak
+sudo pacman -S --needed udiskie yazi thunar flatpak fd cliphist wl-clipboard python
 flatpak install flathub com.yacreader.YACReader
 ```
 `Super + Shift + C` also expects a `tsuiyomi` executable at `~/.local/bin/tsuiyomi`, which is installed separately.
@@ -153,6 +157,7 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── toggle_shader.sh    # Atmospheric shader toggle
 │   │   ├── power_mode.sh       # Odin's Sleep and Worthy Mode
 │   │   ├── ragnarok.sh         # Low battery and overheating border alerts
+│   │   ├── heimdall.py         # Window, clipboard and file search
 │   │   ├── screenshot.sh       # Sound-enhanced screenshot capture
 │   │   └── lock.sh             # Mjölnir sound-enhanced session lock
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects

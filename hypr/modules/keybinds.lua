@@ -54,6 +54,8 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Rofi bind
 hl.bind("SUPER + R", hl.dsp.exec_cmd("rofi -show drun"))
+-- Heimdall: search windows, clipboard and files (Super + Space)
+hl.bind("SUPER + space", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/heimdall.py"))
 -- Emoji picker (Super + .)
 hl.bind("SUPER + period", hl.dsp.exec_cmd("rofimoji --action copy"))
 
