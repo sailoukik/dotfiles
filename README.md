@@ -71,6 +71,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | `Super + R` | **Summon Realm Launcher (Rofi)** |
 | `Super + W` | Launch Brave Browser |
 | `Super + E` | Launch Thunar File Manager |
+| `Super + Shift + E` | Launch Yazi Terminal File Manager |
+| `Super + C` | Launch YACReaderLibrary (Comics) |
+| `Super + Shift + C` | Launch `tsuiyomi` in Fullscreen Kitty |
 | `Super + .` | Emoji Picker (`rofimoji`) |
 | `Super + Q` | Close Active Window |
 | `Super + F` | Fullscreen Window (True fullscreen) |
@@ -93,14 +96,22 @@ git clone https://github.com/sailoukik/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ```
 
-### 2. Deploy Symlinks
+### 2. Optional App Dependencies
+These back the file manager, comic reader and automount features:
+```bash
+sudo pacman -S --needed udiskie yazi thunar flatpak
+flatpak install flathub com.yacreader.YACReader
+```
+`Super + Shift + C` also expects a `tsuiyomi` executable at `~/.local/bin/tsuiyomi`, which is installed separately.
+
+### 3. Deploy Symlinks
 Run the automated installer script:
 ```bash
 chmod +x install.sh
 ./install.sh
 ```
 
-The installer safely creates timestamped backups of any existing configurations before creating pure symlinks into `~/.config/`. Any future changes you make on your desktop immediately reflect in your git repository.
+The installer lists any missing optional apps (it never installs packages itself) and safely creates timestamped backups of any existing configurations before creating pure symlinks into `~/.config/`. Any future changes you make on your desktop immediately reflect in your git repository.
 
 ---
 
@@ -117,7 +128,7 @@ The installer safely creates timestamped backups of any existing configurations 
 │   ├── hypridle.conf           # 💤 Idle & sleep daemon config
 │   ├── modules/                # 🧩 Clean Modular Lua Configuration
 │   │   ├── monitors.lua        # Display outputs, 120Hz refresh rate, scaling
-│   │   ├── autostart.lua       # Startup daemons (swww, cliphist, mako, polkit)
+│   │   ├── autostart.lua       # Startup daemons (swww, hypridle, quickshell, polkit, cliphist, udiskie)
 │   │   ├── look_and_feel.lua   # Quad-color borders, cyan shadows, blur, dimming
 │   │   ├── animations.lua      # Spring physics, layer pops, shadow blooms
 │   │   └── keybinds.lua        # App launchers, window management, audio triggers

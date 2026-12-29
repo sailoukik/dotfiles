@@ -80,5 +80,20 @@ link_file "$DOTFILES_DIR/starship/starship.toml" "$CONFIG_DIR/starship.toml"
 # Permissions
 chmod +x "$DOTFILES_DIR"/hypr/scripts/*.sh 2>/dev/null || true
 
+# Optional apps used by keybinds and autostart (report only, never installs)
+MISSING=()
+for cmd in udiskie yazi thunar flatpak; do
+    command -v "$cmd" >/dev/null 2>&1 || MISSING+=("$cmd")
+done
+if command -v flatpak >/dev/null 2>&1 && ! flatpak info com.yacreader.YACReader >/dev/null 2>&1; then
+    MISSING+=("com.yacreader.YACReader (flatpak)")
+fi
+[ -x "$HOME/.local/bin/tsuiyomi" ] || MISSING+=("~/.local/bin/tsuiyomi")
+
+if [ "${#MISSING[@]}" -gt 0 ]; then
+    echo -e "\n${BLUE}ℹ Optional apps not found:${NC}"
+    printf '  - %s\n' "${MISSING[@]}"
+fi
+
 echo -e "\n${GOLD}⚡ All configurations symlinked successfully!${NC}"
 echo -e "${CYAN}Edits in ~/.config will now automatically reflect in your git repository.${NC}"

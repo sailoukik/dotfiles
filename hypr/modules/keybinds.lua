@@ -7,6 +7,9 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/launch_kitty.sh"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("brave"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("thunar"))
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("kitty -e yazi"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("flatpak run --command=YACReaderLibrary com.yacreader.YACReader"))
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("kitty --class tsuiyomi -o window_margin_width=0 -e " .. os.getenv("HOME") .. "/.local/bin/tsuiyomi"))
 
 -- Window Management
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())

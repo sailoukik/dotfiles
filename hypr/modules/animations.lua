@@ -13,6 +13,7 @@ hl.curve("linear", { type = "bezier", points = { {0.0, 0.0}, {1.0, 1.0} } })
 
 -- Dedicated Kitty Thunder Impact Window Rule
 hl.window_rule({ match = { class = "^(kitty)$" }, animation = "popin 70%" })
+hl.window_rule({ match = { class = "^(tsuiyomi)$" }, fullscreen = true })
 
 -- Global animation fallback
 hl.animation({ leaf = "global", enabled = true, speed = 5, bezier = "thor_bezier" })
