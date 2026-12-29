@@ -27,6 +27,15 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **ᛞ Storm Wallpapers**:
   The Thor sky changes through the day: rose dawn (05:00), blue storm (08:00), violet and gold dusk (17:00), and an aurora at night (20:00). A wallpaper you pick yourself is left alone. Try one with `~/.config/hypr/scripts/storm_wallpaper.sh dusk`.
 
+* **⚒ Uru Forge Borders**:
+  Windows sit in engraved metal frames with gold-trimmed rune corners, drawn for this rice and rendered by zacoons' [imgborders](https://codeberg.org/zacoons/imgborders) plugin. Run `~/.config/hypr/scripts/uru_borders.sh build` once, and again after each Hyprland update, then log in again. Without a matching build, windows keep the normal borders.
+
+* **ᛟ Nine Realms**:
+  Each workspace has its own border colors and glow: Asgard, Midgard, Thrudheim, Alfheim, Vanaheim, Muspelheim, Nidavellir, Jotunheim, Niflheim and Helheim.
+
+* **🔨 Hammer Throw & Window Sounds**:
+  Moving a window to another workspace throws it with a whoosh and a flash. Windows open with a metal clang and close with a fading rumble. All silent in Worthy Mode.
+
 * **✨ Electric Cyan Shadow Glow & Focus Dimming**:
   Active windows project an electric neon aura (`0x8800E5FF`, 24px range) that blooms smoothly onto the workspace, while inactive windows are subtly dimmed (`dim_strength = 0.08`) so your focused task commands total visual attention.
 
@@ -102,7 +111,7 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | `Super + F` | Fullscreen Window (True fullscreen) |
 | `Super + D` | Maximize Window |
 | `Super + 1` - `0` | Switch Workspace 1-10 |
-| `Super + Alt + 1` - `0` | Move Active Window to Workspace |
+| `Super + Alt + 1` - `0` | **Hammer Throw**: Move Active Window to Workspace |
 | `Super + Ctrl + Arrows` | Resize Active Window |
 | `Print` | Snip Screenshot to Clipboard *(+ Electric Snap Sound)* |
 | `Super + Print` | Save Screenshot Area to `~/Pictures/Screenshots` |
@@ -158,7 +167,11 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── look_and_feel.lua   # Quad-color borders, cyan shadows, blur, dimming
 │   │   ├── animations.lua      # Spring physics, layer pops, shadow blooms
 │   │   ├── keybinds.lua        # App launchers, window management, audio triggers
-│   │   └── scratchpad.lua      # Bifrost drop-down terminal
+│   │   ├── scratchpad.lua      # Bifrost drop-down terminal
+│   │   ├── realms.lua          # Border colors for each workspace
+│   │   ├── senses.lua          # Window sounds and hammer throw
+│   │   └── uru.lua             # Metal window frame settings
+│   ├── assets/                 # Uru metal frame artwork
 │   ├── shaders/                # 🌌 GLES 3.0 Post-Processing Shaders
 │   │   ├── thor_vibrance.frag  # Atmospheric color grading & storm vignette
 │   │   └── lightning_flash.frag# High-intensity 60ms thunder strobe
@@ -170,6 +183,7 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── ragnarok.sh         # Low battery and overheating border alerts
 │   │   ├── heimdall.py         # Window, clipboard and file search
 │   │   ├── storm_wallpaper.sh  # Time-of-day wallpapers
+│   │   ├── uru_borders.sh      # Build and load the metal frame plugin
 │   │   ├── screenshot.sh       # Sound-enhanced screenshot capture
 │   │   └── lock.sh             # Mjölnir sound-enhanced session lock
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects

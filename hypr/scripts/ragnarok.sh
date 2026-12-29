@@ -35,7 +35,7 @@ find_cpu_temp() {
 }
 
 border() {
-    hyprctl eval "hl.config({ general = { col = { active_border = { colors = { '$1', '$2' }, angle = 45 } } } })" >/dev/null 2>&1
+    hyprctl eval "thor_alert = true; hl.config({ general = { col = { active_border = { colors = { '$1', '$2' }, angle = 45 } } } })" >/dev/null 2>&1
 }
 
 pulse() {
@@ -48,7 +48,7 @@ pulse() {
 }
 
 # Reapplying the power mode also puts the Thor border colors back
-restore() { "$HYPR/scripts/power_mode.sh" reapply; }
+restore() { hyprctl eval "thor_alert = false" >/dev/null 2>&1; "$HYPR/scripts/power_mode.sh" reapply; }
 
 battery_alert() {
     local capacity status

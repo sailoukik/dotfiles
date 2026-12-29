@@ -30,9 +30,11 @@ current_mode() { cat "$STATE" 2>/dev/null || echo thor; }
 
 apply() {
     # Start from the real config so the full-power values live in one place
-    hyprctl eval "dofile('$HYPR/modules/look_and_feel.lua')
+    hyprctl eval "thor_mode = '$1'
+        dofile('$HYPR/modules/look_and_feel.lua')
         hl.config({ animations = { enabled = true } })
-        $(grep 'leaf = "borderangle"' "$HYPR/modules/animations.lua")" >/dev/null
+        $(grep 'leaf = "borderangle"' "$HYPR/modules/animations.lua")
+        if thor_realm_apply then thor_realm_apply() end" >/dev/null
 
     case "$1" in
         odin)
@@ -78,6 +80,8 @@ switch() {
     local from
     from="$(current_mode)"
     apply "$1"
+    # The metal window frames only notice a full reload
+    if [ "$1" = "worthy" ] || [ "$from" = "worthy" ]; then hyprctl reload >/dev/null; fi
     announce "$1"
     if [ "$1" = "worthy" ] && [ "$from" != "worthy" ]; then enter_worthy; fi
     if [ "$from" = "worthy" ] && [ "$1" != "worthy" ]; then leave_worthy; fi

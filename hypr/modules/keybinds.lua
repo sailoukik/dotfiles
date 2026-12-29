@@ -29,18 +29,7 @@ hl.bind(mainMod .. " + 7", hl.dsp.focus({ workspace = 7 }))
 hl.bind(mainMod .. " + 8", hl.dsp.focus({ workspace = 8 }))
 hl.bind(mainMod .. " + 9", hl.dsp.focus({ workspace = 9 }))
 hl.bind(mainMod .. " + 0", hl.dsp.focus({ workspace = 10 }))
--- Move Window to Workspace (Super + Alt + [0-9]) - Using native Lua API
-hl.bind("SUPER + ALT + 1", hl.dsp.window.move({ workspace = 1 }))
-hl.bind("SUPER + ALT + 2", hl.dsp.window.move({ workspace = 2 }))
-hl.bind("SUPER + ALT + 3", hl.dsp.window.move({ workspace = 3 }))
-hl.bind("SUPER + ALT + 4", hl.dsp.window.move({ workspace = 4 }))
-hl.bind("SUPER + ALT + 5", hl.dsp.window.move({ workspace = 5 }))
-hl.bind("SUPER + ALT + 6", hl.dsp.window.move({ workspace = 6 }))
-hl.bind("SUPER + ALT + 7", hl.dsp.window.move({ workspace = 7 }))
-hl.bind("SUPER + ALT + 8", hl.dsp.window.move({ workspace = 8 }))
-hl.bind("SUPER + ALT + 9", hl.dsp.window.move({ workspace = 9 }))
-hl.bind("SUPER + ALT + 0", hl.dsp.window.move({ workspace = 10 }))
---
+-- Super + Alt + number (move window to workspace) lives in senses.lua
 
 -- Resize binds
 hl.bind("SUPER + CTRL + right", hl.dsp.window.resize({ x = 40, y = 0, relative = true }))
