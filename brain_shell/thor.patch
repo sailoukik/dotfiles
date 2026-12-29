@@ -1,0 +1,1854 @@
+diff --git a/src/config/hypridle.conf b/src/config/hypridle.conf
+index c55f2e4..b8e931a 100644
+--- a/src/config/hypridle.conf
++++ b/src/config/hypridle.conf
+@@ -1,8 +1,8 @@
+ general {
+-    lock_cmd = pidof hyprlock || ([ -f ~/.config/Brain_Shell/hyprlock.conf ] && hyprlock -c ~/.config/Brain_Shell/hyprlock.conf) || ([ -f ${BRAIN_SHELL_INSTALL_DIR:-$HOME/.local/src/Brain_Shell}/src/config/hyprlock.conf ] && hyprlock -c ${BRAIN_SHELL_INSTALL_DIR:-$HOME/.local/src/Brain_Shell}/src/config/hyprlock.conf) || hyprlock       # avoid starting multiple hyprlock instances.
++    lock_cmd = pidof hyprlock || hyprlock -c ~/.config/hypr/hyprlock.conf
+     before_sleep_cmd = loginctl lock-session    # lock before suspend.
+-    after_sleep_cmd = hyprctl dispatch dpms on  # to avoid having to press a key twice to turn on the display.
+-#   after_sleep_cmd = hyprctl dispatch dpms on  # to avoid having to press a key twice to turn on the display.
++    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'  # to avoid having to press a key twice to turn on the display.
++#   after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'  # to avoid having to press a key twice to turn on the display.
+ }
+ 
+ listener {
+@@ -18,10 +18,10 @@ listener {
+ 
+ listener {
+     timeout = 360                                                    # 6min
+-    on-timeout = hyprctl dispatch dpms off               # screen off when timeout has passed
+-#   on-timeout = hyprctl dispatch dpms off        # screen off when timeout has passed
+-    on-resume = hyprctl dispatch dpms on && brightnessctl -r          # screen on when activity is detected after timeout has fired.
+-#   on-resume = hyprctl dispatch dpms on && brightnessctl -r         # screen on when activity is detected after timeout has fired.
++    on-timeout = hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })'               # screen off when timeout has passed
++#   on-timeout = hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })'        # screen off when timeout has passed
++    on-resume = hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' && brightnessctl -r          # screen on when activity is detected after timeout has fired.
++#   on-resume = hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' && brightnessctl -r         # screen on when activity is detected after timeout has fired.
+ }
+ 
+ listener {
+diff --git a/src/config/hyprlock.conf b/src/config/hyprlock.conf
+index ac7a15c..d3eb561 100644
+--- a/src/config/hyprlock.conf
++++ b/src/config/hyprlock.conf
+@@ -1,151 +1,230 @@
+-# src/config/hyprlock.conf
++# ==============================================================================
++# ⚡ HYPRLOCK CONFIGURATION - THOR GOD OF THUNDER EDITION
++# Clean, High-Performance Asgardian Lockscreen with Live Widgets & Controls
++# ==============================================================================
+ 
+-$font = JetBrainsMono Nerd Font
+-$font_bold = JetBrainsMono Nerd Font ExtraBold
+-
+-# Source the dynamically generated Matugen colors
+-source = ~/.config/Brain_Shell/matugen/colors.conf
+-
+-# BACKGROUND
++# ── BACKGROUND ────────────────────────────────────────────────────────────────
+ background {
+     monitor =
+-    path = ~/.curr_wall_static.jpg
+-    blur_passes = 2
+-    contrast = 0.8916
+-    brightness = 0.8172
+-    vibrancy = 0.1696
+-    vibrancy_darkness = 0.0
++    path = /home/loukik/.config/hypr/wallpapers/thor_wallpaper.jpg
++    color = rgb(15, 22, 34)
++    blur_passes = 1
++    blur_size = 3
++    noise = 0.012
++    contrast = 0.95
++    brightness = 0.82
++    vibrancy = 0.22
++    vibrancy_darkness = 0.05
+ }
+ 
+-# GENERAL
++# ── GENERAL ───────────────────────────────────────────────────────────────────
+ general {
++    no_fade_in = false
++    grace = 0
++    disable_loading_bar = false
++    hide_cursor = false
++}
++
++# ── TOP STATUS BAR ────────────────────────────────────────────────────────────
++
++# Top-Left: Battery & Network Status
++label {
++    monitor =
++    text = cmd[update:5000] echo "$(/home/loukik/.config/hypr/scripts/battery_lock.sh)   •   $(/home/loukik/.config/hypr/scripts/network_lock.sh)"
++    color = rgb(0, 240, 255) # Electric Cyan
++    font_size = 13
++    font_family = JetBrainsMono Nerd Font
++    position = 35, -35
++    halign = left
++    valign = top
++    shadow_passes = 2
++    shadow_size = 4
++    shadow_color = rgba(0, 0, 0, 0.8)
+ }
+ 
+-# Day
++# Top-Right: Vigil Uptime Status
+ label {
+     monitor =
+-    text = cmd[update:1000] echo -e "$(date +"%A")"
+-    color = rgb($primary)
+-    font_size = 90
+-    font_family = $font_bold
+-    position = 0, 350
++    text = cmd[update:60000] /home/loukik/.config/hypr/scripts/uptime_lock.sh
++    color = rgb(255, 215, 0) # Asgard Gold
++    font_size = 13
++    font_family = JetBrainsMono Nerd Font
++    position = -35, -35
++    halign = right
++    valign = top
++    shadow_passes = 2
++    shadow_size = 4
++    shadow_color = rgba(0, 0, 0, 0.8)
++}
++
++# ── CENTER HERO: TIME & DATE ──────────────────────────────────────────────────
++
++# Large Asgard Gold Time
++label {
++    monitor =
++    text = cmd[update:1000] echo "$(date +"%H:%M")"
++    color = rgb(255, 215, 0) # Asgard Gold
++    font_size = 96
++    font_family = JetBrainsMono Nerd Font Bold
++    position = 0, 190
+     halign = center
+     valign = center
++    shadow_passes = 3
++    shadow_size = 8
++    shadow_color = rgba(0, 240, 255, 0.45)
+ }
+ 
+-# Date-Month
++# Date & Runic Inscription
+ label {
+     monitor =
+-    text = cmd[update:1000] echo -e "$(date +"%d %B")"
+-    color = rgb($primary)
+-    font_size = 40
+-    font_family = $font_bold
+-    position = 0, 250
++    text = cmd[update:1000] echo "⚡ $(date +"%A, %d %B")  ᚦ ᛋ"
++    color = rgb(0, 240, 255) # Electric Cyan
++    font_size = 20
++    font_family = JetBrainsMono Nerd Font
++    position = 0, 105
+     halign = center
+     valign = center
++    shadow_passes = 2
++    shadow_size = 4
++    shadow_color = rgba(0, 0, 0, 0.8)
+ }
+ 
+-# Time
++# ── NOW PLAYING / MEDIA STATUS ────────────────────────────────────────────────
+ label {
+     monitor =
+-    text = cmd[update:1000] echo "<span>$(date +"- %I:%M -")</span>"
+-    color = rgb($primary)
+-    font_size = 20
+-    font_family = $font_bold
+-    position = 0, 190
++    text = cmd[update:2000] /home/loukik/.config/hypr/scripts/player_lock.sh
++    color = rgb(226, 232, 240)
++    font_size = 14
++    font_family = JetBrainsMono Nerd Font
++    position = 0, 50
+     halign = center
+     valign = center
++    shadow_passes = 2
++    shadow_size = 4
++    shadow_color = rgba(0, 0, 0, 0.8)
+ }
+ 
+-# USER-BOX
+-shape {
++# ── USER IDENTITY ─────────────────────────────────────────────────────────────
++
++# User Badge with Runes
++label {
+     monitor =
+-    size = 300, 60
+-    color = rgb($surface)
+-    rounding = -1
+-    border_size = 0
+-    border_color = rgb(255, 255, 255, 0)
+-    rotate = 0
+-    xray = false 
+-
+-    position = 0, -130
++    text = ᚦ  $USER  ᛋ
++    color = rgb(255, 215, 0) # Asgard Gold
++    font_size = 20
++    font_family = JetBrainsMono Nerd Font Bold
++    position = 0, -15
+     halign = center
+     valign = center
++    shadow_passes = 2
++    shadow_size = 4
++    shadow_color = rgba(0, 0, 0, 0.8)
+ }
+ 
+-# USER
++# Realm Subtitle
+ label {
+     monitor =
+-    text =     $USER
+-    color = rgb($surface_bright)
+-    font_size = 18
+-    font_family = $font_bold
+-    position = 0, -130
++    text = Sovereign of the Nine Realms
++    color = rgba(162, 178, 200, 0.8)
++    font_size = 11
++    font_family = JetBrainsMono Nerd Font
++    position = 0, -42
+     halign = center
+     valign = center
++    shadow_passes = 1
++    shadow_size = 2
+ }
+ 
+-# INPUT FIELD
++# ── PASSWORD INPUT FIELD ──────────────────────────────────────────────────────
+ input-field {
+     monitor =
+-    size = 300, 60
++    size = 320, 52
+     outline_thickness = 2
+-    dots_size = 0.2 
+-    dots_spacing = 0.2 
++    dots_size = 0.25
++    dots_spacing = 0.28
+     dots_center = true
+-    
+-    # Fully integrated Matugen variables
+-    outer_color = rgb($outline)
+-    inner_color = rgb($surface_bright)
+-    font_color = rgb($primary)
+-    
++    dots_rounding = -1
++    outer_color = rgba(255, 215, 0, 0.9) rgba(0, 240, 255, 0.9) 45deg
++    inner_color = rgba(15, 22, 34, 0.88)
++    font_color = rgb(255, 255, 255)
+     fade_on_empty = false
+-    font_family = $font_bold
+-    placeholder_text = <i>🔒 Enter Pass</i>
++    fade_timeout = 1000
++    placeholder_text = <span foreground="##00F0FF">ᛋ Speak, Worthy One...</span>
+     hide_input = false
+-    position = 0, -210
++    rounding = 14
++    check_color = rgb(0, 240, 255)
++    fail_color = rgb(255, 85, 85)
++    fail_text = <i><span foreground="##FF5555">⚡ Not Worthy to Wield Mjölnir ($ATTEMPTS)</span></i>
++    fail_transition = 300
++    capslock_color = rgb(255, 215, 0)
++    position = 0, -100
+     halign = center
+     valign = center
++    shadow_passes = 2
++    shadow_size = 6
++    shadow_color = rgba(0, 0, 0, 0.8)
+ }
+ 
++# ── QUICK POWER ACTIONS (BOTTOM) ──────────────────────────────────────────────
++
+ # Suspend
+ label {
+     monitor =
+-    text = 󰤄 
+-    color = rgb($secondary)
+-    font_size = 45
+-    font_family = $font
++    text = 󰤄  Suspend
++    color = rgb(0, 240, 255) # Electric Cyan
++    font_size = 14
++    font_family = JetBrainsMono Nerd Font
+     onclick = systemctl suspend
+-    # Anchored to center, shifted left
+-    position = -200, 100
++    position = -140, 65
+     halign = center
+     valign = bottom
++    shadow_passes = 2
++    shadow_size = 4
++    shadow_color = rgba(0, 0, 0, 0.8)
+ }
+ 
+ # Reboot
+ label {
+     monitor =
+-    text = 󰜉 
+-    color = rgb($secondary)
+-    font_size = 45
+-    font_family = $font
+-    onclick = reboot now
+-    # Anchored perfectly in the center
+-    position = 0, 100
++    text = 󰜉  Reboot
++    color = rgb(255, 215, 0) # Asgard Gold
++    font_size = 14
++    font_family = JetBrainsMono Nerd Font
++    onclick = systemctl reboot
++    position = 0, 65
+     halign = center
+     valign = bottom
++    shadow_passes = 2
++    shadow_size = 4
++    shadow_color = rgba(0, 0, 0, 0.8)
+ }
+ 
+-# Power off
++# Poweroff
+ label {
+     monitor =
+-    text = 󰐥 
+-    color = rgb($secondary)
+-    font_size = 45
+-    font_family = $font
+-    onclick = shutdown now
+-    # Anchored to center, shifted right
+-    position = 200, 100
+-    halign = center 
++    text = 󰐥  Power
++    color = rgb(255, 85, 85) # Ragnarok Red
++    font_size = 14
++    font_family = JetBrainsMono Nerd Font
++    onclick = systemctl poweroff
++    position = 140, 65
++    halign = center
++    valign = bottom
++    shadow_passes = 2
++    shadow_size = 4
++    shadow_color = rgba(0, 0, 0, 0.8)
++}
++
++# ── FOOTER MOTTO ──────────────────────────────────────────────────────────────
++label {
++    monitor =
++    text = ᚦ Whosoever holds this hammer, if he be worthy, shall possess the power of Thor ᛋ
++    color = rgba(162, 178, 200, 0.7)
++    font_size = 11
++    font_family = JetBrainsMono Nerd Font
++    position = 0, 22
++    halign = center
+     valign = bottom
++    shadow_passes = 1
++    shadow_size = 2
+ }
+diff --git a/src/modules/Right/Fan.qml b/src/modules/Right/Fan.qml
+new file mode 100644
+index 0000000..5f3212c
+--- /dev/null
++++ b/src/modules/Right/Fan.qml
+@@ -0,0 +1,273 @@
++/*
++ * Brain Shell
++ * Copyright (C) 2026 Venkat Saahit Kamu (Brainitech)
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU Affero General Public License as published
++ * by the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Affero General Public License for more details.
++ *
++ * You should have received a copy of the GNU Affero General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ */
++
++import QtQuick
++import "../../components"
++import "../../services"
++import "../../"
++
++Item {
++    id: root
++
++    property real localScale: 1.0
++
++    FanControl {
++        id: fanService
++        active: true
++    }
++
++    visible: fanService.available
++
++    implicitWidth:  container.implicitWidth + Math.round(4 * localScale)
++    implicitHeight: parent.height
++
++    HoverHandler {
++        id: rootHov
++    }
++
++    WheelHandler {
++        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
++        onWheel: function(event) {
++            if (event.angleDelta.y > 0) {
++                // Scroll up -> Performance / Max
++                if (fanService.mode === "quiet") fanService.setMode("auto")
++                else if (fanService.mode === "auto") fanService.setMode("max")
++            } else if (event.angleDelta.y < 0) {
++                // Scroll down -> Quiet
++                if (fanService.mode === "max") fanService.setMode("auto")
++                else if (fanService.mode === "auto") fanService.setMode("quiet")
++            }
++        }
++    }
++
++    // ── Main container ────────────────────────────────────────────────────────
++    Item {
++        id: container
++        anchors.verticalCenter: parent.verticalCenter
++        implicitHeight: parent.height
++        implicitWidth:  rootHov.hovered ? selectorRow.implicitWidth : compactRow.implicitWidth
++
++        Behavior on implicitWidth {
++            NumberAnimation {
++                duration: Anim.transition
++                easing.type: Anim.outCubic
++            }
++        }
++
++        // ── 1. Compact View (Visible when not hovered) ────────────────────────
++        Row {
++            id: compactRow
++            anchors.verticalCenter: parent.verticalCenter
++            spacing: Math.round(4 * localScale)
++            opacity: rootHov.hovered ? 0 : 1
++            visible: opacity > 0
++
++            Behavior on opacity {
++                NumberAnimation { duration: Anim.fast }
++            }
++
++            Text {
++                id: compactIcon
++                text: {
++                    if (fanService.mode === "max") return "󱓞"
++                    if (fanService.mode === "quiet") return "󱗰"
++                    return "󰁪"
++                }
++                color: fanService.mode === "max" ? Theme.active : (rootHov.hovered ? Theme.active : Theme.text)
++                font.pixelSize: Math.round(18 * localScale)
++                anchors.verticalCenter: parent.verticalCenter
++                Behavior on color { ColorAnimation { duration: Anim.color } }
++            }
++
++            Text {
++                id: compactLabel
++                text: {
++                    if (fanService.mode === "max") return "Max"
++                    if (fanService.mode === "quiet") return "Quiet"
++                    return "Auto"
++                }
++                color: fanService.mode === "max" ? Theme.active : Theme.subtext
++                font.pixelSize: Math.round(12 * localScale)
++                font.weight: fanService.mode === "max" ? Font.Bold : Font.Normal
++                anchors.verticalCenter: parent.verticalCenter
++                Behavior on color { ColorAnimation { duration: Anim.color } }
++            }
++        }
++
++        // ── 2. Expanded Selector View (Visible when hovered) ──────────────────
++        Row {
++            id: selectorRow
++            anchors.verticalCenter: parent.verticalCenter
++            spacing: Math.round(3 * localScale)
++            opacity: rootHov.hovered ? 1 : 0
++            visible: opacity > 0
++
++            Behavior on opacity {
++                NumberAnimation { duration: Anim.fast }
++            }
++
++            // Quiet Button
++            Rectangle {
++                id: quietBtn
++                property bool isCurrent: fanService.mode === "quiet"
++                HoverHandler { id: qHov }
++
++                implicitWidth: qRow.implicitWidth + Math.round(10 * localScale)
++                implicitHeight: Math.round(24 * localScale)
++                anchors.verticalCenter: parent.verticalCenter
++                radius: height / 2
++
++                color: isCurrent ? Theme.active : (qHov.hovered ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.12) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.05))
++                border.width: isCurrent ? 0 : 1
++                border.color: isCurrent ? "transparent" : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.15)
++                Behavior on color { ColorAnimation { duration: Anim.color } }
++
++                Row {
++                    id: qRow
++                    anchors.centerIn: parent
++                    spacing: Math.round(3 * localScale)
++
++                    Text {
++                        text: "󱗰"
++                        color: quietBtn.isCurrent ? Theme.background : (qHov.hovered ? Theme.active : Theme.text)
++                        font.pixelSize: Math.round(13 * localScale)
++                        anchors.verticalCenter: parent.verticalCenter
++                    }
++                    Text {
++                        text: "Quiet"
++                        visible: qHov.hovered || quietBtn.isCurrent
++                        color: quietBtn.isCurrent ? Theme.background : Theme.text
++                        font.pixelSize: Math.round(11 * localScale)
++                        font.weight: quietBtn.isCurrent ? Font.Bold : Font.Normal
++                        anchors.verticalCenter: parent.verticalCenter
++                    }
++                }
++
++                MouseArea {
++                    anchors.fill: parent
++                    cursorShape: Qt.PointingHandCursor
++                    onClicked: fanService.setMode("quiet")
++                }
++            }
++
++            // Auto / Balanced Button
++            Rectangle {
++                id: autoBtn
++                property bool isCurrent: fanService.mode === "auto"
++                HoverHandler { id: aHov }
++
++                implicitWidth: aRow.implicitWidth + Math.round(10 * localScale)
++                implicitHeight: Math.round(24 * localScale)
++                anchors.verticalCenter: parent.verticalCenter
++                radius: height / 2
++
++                color: isCurrent ? Theme.active : (aHov.hovered ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.12) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.05))
++                border.width: isCurrent ? 0 : 1
++                border.color: isCurrent ? "transparent" : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.15)
++                Behavior on color { ColorAnimation { duration: Anim.color } }
++
++                Row {
++                    id: aRow
++                    anchors.centerIn: parent
++                    spacing: Math.round(3 * localScale)
++
++                    Text {
++                        text: "󰁪"
++                        color: autoBtn.isCurrent ? Theme.background : (aHov.hovered ? Theme.active : Theme.text)
++                        font.pixelSize: Math.round(13 * localScale)
++                        anchors.verticalCenter: parent.verticalCenter
++                    }
++                    Text {
++                        text: "Auto"
++                        visible: aHov.hovered || autoBtn.isCurrent
++                        color: autoBtn.isCurrent ? Theme.background : Theme.text
++                        font.pixelSize: Math.round(11 * localScale)
++                        font.weight: autoBtn.isCurrent ? Font.Bold : Font.Normal
++                        anchors.verticalCenter: parent.verticalCenter
++                    }
++                }
++
++                MouseArea {
++                    anchors.fill: parent
++                    cursorShape: Qt.PointingHandCursor
++                    onClicked: fanService.setMode("auto")
++                }
++            }
++
++            // Max / Performance Button
++            Rectangle {
++                id: maxBtn
++                property bool isCurrent: fanService.mode === "max"
++                HoverHandler { id: mHov }
++
++                implicitWidth: mRow.implicitWidth + Math.round(10 * localScale)
++                implicitHeight: Math.round(24 * localScale)
++                anchors.verticalCenter: parent.verticalCenter
++                radius: height / 2
++
++                color: isCurrent ? Theme.active : (mHov.hovered ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.12) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.05))
++                border.width: isCurrent ? 0 : 1
++                border.color: isCurrent ? "transparent" : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.15)
++                Behavior on color { ColorAnimation { duration: Anim.color } }
++
++                Row {
++                    id: mRow
++                    anchors.centerIn: parent
++                    spacing: Math.round(3 * localScale)
++
++                    Text {
++                        text: "󱓞"
++                        color: maxBtn.isCurrent ? Theme.background : (mHov.hovered ? Theme.active : Theme.text)
++                        font.pixelSize: Math.round(13 * localScale)
++                        anchors.verticalCenter: parent.verticalCenter
++                    }
++                    Text {
++                        text: "Max"
++                        visible: mHov.hovered || maxBtn.isCurrent
++                        color: maxBtn.isCurrent ? Theme.background : Theme.text
++                        font.pixelSize: Math.round(11 * localScale)
++                        font.weight: maxBtn.isCurrent ? Font.Bold : Font.Normal
++                        anchors.verticalCenter: parent.verticalCenter
++                    }
++                }
++
++                MouseArea {
++                    anchors.fill: parent
++                    cursorShape: Qt.PointingHandCursor
++                    onClicked: fanService.setMode("max")
++                }
++            }
++        }
++
++        // ── 3. Quick click area when not hovering buttons ─────────────────────
++        MouseArea {
++            anchors.fill: parent
++            enabled: !rootHov.hovered
++            acceptedButtons: Qt.LeftButton | Qt.RightButton
++            cursorShape: Qt.PointingHandCursor
++
++            onClicked: function(mouse) {
++                if (mouse.button === Qt.RightButton) {
++                    fanService.setMode("max")
++                } else {
++                    fanService.cycle()
++                }
++            }
++        }
++    }
++}
+diff --git a/src/modules/Right/RightContent.qml b/src/modules/Right/RightContent.qml
+index 66424ef..0a815c3 100644
+--- a/src/modules/Right/RightContent.qml
++++ b/src/modules/Right/RightContent.qml
+@@ -52,6 +52,10 @@ Item {
+             localScale: root.localScale
+             anchors.verticalCenter: parent.verticalCenter
+         }
++        Fan{ 
++            localScale: root.localScale
++            anchors.verticalCenter: parent.verticalCenter
++        }
+         Battery{ 
+             localScale: root.localScale
+             anchors.verticalCenter: parent.verticalCenter
+diff --git a/src/popups/NotificationToast.qml b/src/popups/NotificationToast.qml
+index 5dd7464..c35fbd0 100644
+--- a/src/popups/NotificationToast.qml
++++ b/src/popups/NotificationToast.qml
+@@ -1,344 +1,438 @@
+ /*
+- * Brain Shell
+- * Copyright (C) 2026 Venkat Saahit Kamu (Brainitech)
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU Affero General Public License as published
+- * by the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU Affero General Public License for more details.
+- *
+- * You should have received a copy of the GNU Affero General Public License
+- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ * ⚡ THOR GOD OF THUNDER - MJÖLNIR NOTIFICATION TOAST
++ * Interactive notification popup that bursts out from the screen edge
++ * carrying the notification message like Thor's hammer Mjölnir!
+  */
+ 
+ import QtQuick
+ import Quickshell
++import Quickshell.Io
+ import Quickshell.Services.Notifications
+ import "../services/"
++import "../services/notifications/"
++import "../theme"
+ import "../"
+ 
+ Item {
+     id: root
+     property real localScale: 1.0
+ 
++    readonly property int toastWidth: Math.round(420 * localScale)
++
++    property bool   showing:     false
++    property var    current:     null
++    property var    queue:       []
++    property string cAppName:    ""
++    property string cAppIcon:    ""
++    property string cSummary:    ""
++    property string cBody:       ""
++    property int    cUrgency:    1
++    property var    cActions:    []
++
++    width:  toastWidth
++    height: targetHeight
++
++    // Slide in from right edge of the screen with Mjölnir overshoot spring physics
++    anchors.top: parent.top
++    anchors.topMargin: Math.round(75 * root.localScale)
++    anchors.right: parent.right
++    anchors.rightMargin: root.showing ? Math.round(20 * root.localScale) : Math.round(-460 * root.localScale)
++    Behavior on anchors.rightMargin {
++        NumberAnimation {
++            duration: 420
++            easing.type: Easing.OutBack
++            easing.overshoot: 1.25
++        }
++    }
++
++    opacity: root.showing ? 1 : 0
++    visible: opacity > 0
++    Behavior on opacity {
++        NumberAnimation {
++            duration: 250
++            easing.type: Easing.InOutQuad
++        }
++    }
++
++    // Process to play electric snap sound on notification appearance
++    Process {
++        id: soundProc
++        command: ["bash", "-c", "pw-play \"$HOME/.config/hypr/sounds/electric_snap.wav\" >/dev/null 2>&1 &"]
++    }
++
++    Connections {
++        target: SurfaceState
++        function _handleInterrupt() {
++            if ((SurfaceState.activeContent === "notifications") || (SurfaceState.activeContent === "network")) {
++                root.queue = []
++                if (root.showing || root.current) {
++                    autoTimer.stop()
++                    root.showing = false
++                    root.current = null
++                }
++            }
++        }
++        function onActiveContentChanged() {
++            _handleInterrupt()
++        }
++    }
++
++    Connections {
++        target: NotificationService
++        function onNotificationAdded(n) {
++            if (!n || !n.tracked) return
++            if ((SurfaceState.activeContent === "notifications") || (SurfaceState.activeContent === "network")) return
++            if (root.current === null) {
++                root.startShow(n)
++            } else {
++                root.queue = [...root.queue, n]
++            }
++        }
++    }
++
++    function startShow(n) {
++        root.current       = n
++        root.cAppName      = n?.appName ?? ""
++        root.cAppIcon      = n?.appIcon ?? ""
++        root.cSummary      = n?.summary ?? ""
++        root.cBody         = n?.body ?? ""
++        root.cUrgency      = n?.urgency ?? 1
++        root.cActions      = n?.actions ?? []
++        root.showing       = false
+         
+-    readonly property int toastWidth: Math.round(Theme.notificationToastWidth * localScale) + Math.round(10 * localScale)
+-
+-
+-	property bool showing:       false
+-	property var  current:       null
+-	property var  queue:         []
+-	property string cAppName:    ""
+-	property string cAppIcon:    ""
+-	property string cSummary:    ""
+-	property string cBody:       ""
+-	property int    cUrgency:    1
+-	property var    cActions:    []
+-
+-	Connections {
+-		target: SurfaceState
+-		function _handleInterrupt() {
+-			if ((SurfaceState.activeContent === "notifications") || (SurfaceState.activeContent === "network")) {
+-				root.queue = []
+-				if (root.showing || root.current) {
+-					autoTimer.stop()
+-					root.showing = false
+-					Popups.notificationToastOpen = false
+-					root.current = null
+-				}
+-			}
+-		}
+-		function onActiveContentChanged() {
+-			_handleInterrupt()
+-		}
+-	}
+-
+-	Connections {
+-		target: NotificationService
+-		function onNotificationAdded(n) {
+-			if (!n || !n.tracked) return
+-			if ((SurfaceState.activeContent === "notifications") || (SurfaceState.activeContent === "network")) return
+-			if (root.current === null) {
+-				root.startShow(n)
+-			} else {
+-				root.queue = [...root.queue, n]
+-			}
+-		}
+-	}
+-
+-	function startShow(n) {
+-		root.current       = n
+-		root.cAppName      = n?.appName ?? ""
+-		root.cAppIcon      = n?.appIcon ?? ""
+-		root.cSummary      = n?.summary ?? ""
+-		root.cBody         = n?.body ?? ""
+-		root.cUrgency      = n?.urgency ?? 1
+-		root.cActions      = n?.actions ?? []
+-		root.showing       = false
+-		
+-		slideInTimer.restart()
+-		Popups.notificationToastOpen = false
+-	}
+-
+-	function startDismiss() {
+-		autoTimer.stop()
+-		root.showing = false
+-		Popups.notificationToastOpen = false
+-		slideOutTimer.restart()
+-	}
+-
+-	Connections {
+-		target:               root.current
+-		ignoreUnknownSignals: true
+-		function onClosed() { root.startDismiss() }
+-	}
+-
+-	Timer {
+-		id:          slideInTimer
+-		interval:    30
+-		onTriggered: { root.showing = true; Popups.notificationToastOpen = true; autoTimer.restart() }
+-	}
+-
+-	NumberAnimation {
+-		id:          autoTimer
+-		target:      progressBar
+-		property:    "width"
+-		from:        root.toastWidth - Math.round(10 * root.localScale)
+-		to:          0
+-		duration:    5000
+-		easing.type: Anim.linear
+-		onFinished:  root.startDismiss()
+-	}
+-
+-	Timer {
+-		id:       slideOutTimer
+-		interval: Anim.transition + 20
+-		onTriggered: {
+-			if (root.queue.length > 0) {
+-				const next = root.queue[0]
+-				root.queue = root.queue.slice(1)
+-				root.startShow(next)
+-			} else {
+-				root.current       = null
+-			}
+-		}
+-	}
+-
+-	// ── Card ───────────────────────────────────────────────────
+-	property int targetHeight: root.showing ? (cardCol.y + cardCol.implicitHeight + Math.round(24 * root.localScale) ) : 0
+-
+-	Item {
+-		id:            card
+-		anchors.fill:  parent
+-		clip:          true
+-
+-		TapHandler {
+-			acceptedButtons: Qt.RightButton | Qt.MiddleButton
+-			onTapped: root.startDismiss()
+-		}
+-
+-		TapHandler {
+-			acceptedButtons: Qt.LeftButton
+-			onTapped: {
+-				if (root.current) {
+-					if (typeof root.current.invokeDefaultAction === "function") root.current.invokeDefaultAction()
+-					else if (typeof root.current.invokeDefault === "function") root.current.invokeDefault()
+-					else if (root.current.actions) {
+-						for (var i = 0; i < root.current.actions.length; i++) {
+-							if (root.current.actions[i].id === "default") {
+-								root.current.actions[i].invoke()
+-								break
+-							}
+-						}
+-					}
+-				}
+-				root.startDismiss()
+-			}
+-		}
+-
+-
+-		Rectangle {
+-			anchors {
+-				right:        parent.right
+-				top:          parent.top
+-				bottom:       parent.bottom
+-				topMargin:    0
+-				bottomMargin: 0
+-				rightMargin:  0
+-			}
+-			width:  Math.round(3 * root.localScale)
+-			radius: Math.round(2 * root.localScale)
+-			color: {
+-				if (!root.current) return "#ABB2BF"
+-				switch (root.cUrgency) {
+-					case NotificationUrgency.Critical: return "#e06c75"
+-					case NotificationUrgency.Low:      return Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.25)
+-					default:                           return "#ABB2BF"
+-				}
+-			}
+-		}
+-
+-		Item {
+-			anchors.fill: parent
+-			opacity: root.showing ? 1 : 0
+-			Behavior on opacity { NumberAnimation { duration: Anim.mediumFast} }
+-			Rectangle {
+-				id: progressBar
+-				anchors {
+-					right:       parent.right
+-					rightMargin: 0
+-					bottom:      cardCol.bottom
+-					bottomMargin: Math.round(-10 * root.localScale)
+-				}
+-				height:  Math.round(2 * root.localScale)
+-				radius:  Math.round(1 * root.localScale)
+-				color:   Theme.active
+-				opacity: 0.5
+-			}
+-
+-			Column {
+-				id: cardCol
+-				anchors {
+-					left:       parent.left;  leftMargin:  Math.round(14 * root.localScale)
+-					right:      parent.right; rightMargin: Math.round(14 * root.localScale)
+-
+-				}
+-				spacing: Math.round(2 * root.localScale)
+-				bottomPadding: Math.round(10 * root.localScale)
+-				y: 0 + Math.round(6 * root.localScale)
+-				// No fixed height — sizes to content
+-
+-				Row {
+-					id:      headerRow
+-					width:   parent.width
+-					height: Math.round(40 * root.localScale)
+-					spacing: Math.round(8 * root.localScale)
+-
+-					Item {
+-						width:  Math.round(16 * root.localScale)
+-						height: Math.round(16 * root.localScale)
+-						anchors.verticalCenter: parent.verticalCenter
+-
+-						Image {
+-							id:           toastIcon
+-							anchors.fill: parent
+-							source: {
+-								var ic = root.cAppIcon
+-								if (ic === "") return ""
+-								if (ic.startsWith("/")) return "file://" + ic
+-								if (!Quickshell.hasThemeIcon(ic)) return ""
+-								return "image://icon/" + ic
+-							}
+-							fillMode:          Image.PreserveAspectFit
+-							smooth:            true
+-							visible:           status === Image.Ready
+-							sourceSize.width:  Math.round(16 * root.localScale) | 0
+-							sourceSize.height: Math.round(16 * root.localScale) | 0
+-						}
+-						Rectangle {
+-							anchors.fill: parent
+-							radius:       width / 2
+-							color:        Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.1)
+-							visible:      toastIcon.status !== Image.Ready
+-							Text {
+-								anchors.centerIn: parent
+-								text:           (root.cAppName !== "" ? root.cAppName : "?").charAt(0).toUpperCase()
+-								color:          Theme.text
+-								font.pixelSize: Math.round(9 * root.localScale) | 0
+-								font.bold:      true
+-							}
+-						}
+-					}
+-
+-					Text {
+-						width:                  parent.width - Math.round(16 * root.localScale) - Math.round(24 * root.localScale) - parent.spacing * 2
+-						anchors.verticalCenter: parent.verticalCenter
+-						text:                   root.cAppName
+-						color:                  Theme.subtext
+-						font.pixelSize:         Math.round(11 * root.localScale) | 0
+-						elide:                  Text.ElideRight
+-					}
+-				}
+-
+-				Text {
+-					width:            parent.width
+-					text:             root.cSummary
+-					color:            Theme.text
+-					font.pixelSize:   Math.round(13 * root.localScale) | 0
+-					font.bold:        true
+-					wrapMode:         Text.WordWrap
+-					maximumLineCount: 2
+-					elide:            Text.ElideRight
+-					visible:          text !== ""
+-				}
+-
+-				Text {
+-					width:            parent.width
+-					text:             root.cBody
+-					color:            Theme.subtext
+-					font.pixelSize:   Math.round(12 * root.localScale) | 0
+-					wrapMode:         Text.WordWrap
+-					maximumLineCount: 2
+-					elide:            Text.ElideRight
+-					textFormat:       Text.StyledText
+-					visible:          text !== ""
+-				}
+-
+-				Row {
+-					spacing:    Math.round(6 * root.localScale)
+-					topPadding: Math.round(2 * root.localScale)
+-					visible:    (root.current?.actions?.length ?? 0) > 0
+-
+-					Repeater {
+-						model: root.cActions
+-						delegate: Item {
+-							required property var modelData
+-							width:  actionLbl.width + Math.round(20 * root.localScale)
+-							height: Math.round(24 * root.localScale)
+-							Rectangle {
+-								anchors.fill: parent
+-								radius:       Math.round(4 * root.localScale)
+-								color:        actHover.containsMouse
+-								? Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.18)
+-								: Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.08)
+-								Behavior on color { ColorAnimation { duration: Anim.fast} }
+-							}
+-							Text {
+-								id:               actionLbl
+-								anchors.centerIn: parent
+-								text:             modelData?.text ?? ""
+-								color:            Theme.text
+-								font.pixelSize:   Math.round(11 * root.localScale) | 0
+-							}
+-							HoverHandler { id: actHover }
+-							TapHandler {
+-								onTapped: {
+-									modelData?.invoke()
+-									root.startDismiss()
+-								}
+-							}
+-						}
+-					}
+-				}
+-			}
+-
+-			HoverHandler {
+-				id: toastHover
+-				onHoveredChanged: {
+-					if (hovered) {
+-						autoTimer.pause()
+-					} else {
+-						if (root.showing) {
+-							autoTimer.resume()
+-						}
+-					}
+-				}
+-			}
+-		}
+-	}
++        slideInTimer.restart()
++    }
++
++    function startDismiss() {
++        autoTimer.stop()
++        root.showing = false
++        slideOutTimer.restart()
++    }
++
++    Connections {
++        target: root.current
++        ignoreUnknownSignals: true
++        function onClosed() { root.startDismiss() }
++    }
++
++    Timer {
++        id: slideInTimer
++        interval: 30
++        onTriggered: {
++            root.showing = true
++            soundProc.running = true
++            progressBar.width = contentCard.width
++            autoTimer.restart()
++        }
++    }
++
++    NumberAnimation {
++        id: autoTimer
++        target: progressBar
++        property: "width"
++        from: contentCard.width
++        to: 0
++        duration: 5500
++        onFinished: root.startDismiss()
++    }
++
++    Timer {
++        id: slideOutTimer
++        interval: 400
++        onTriggered: {
++            if (root.queue.length > 0) {
++                const next = root.queue[0]
++                root.queue = root.queue.slice(1)
++                root.startShow(next)
++            } else {
++                root.current = null
++            }
++        }
++    }
++
++    // ── Target Height Calculation ───────────────────────────
++    property int targetHeight: Math.max(Math.round(90 * root.localScale), cardCol.implicitHeight + Math.round(36 * root.localScale))
++
++    // ── Visual Hammer and Notification Layout ───────────────
++    Row {
++        id: hammerRow
++        anchors.fill: parent
++        spacing: Math.round(8 * root.localScale)
++
++        // 🔨 1. The Head of Mjölnir (Thor's Hammer Leading the Message)
++        Item {
++            id: mjolnirHead
++            width: Math.round(56 * root.localScale)
++            height: parent.height
++            anchors.verticalCenter: parent.verticalCenter
++
++            Rectangle {
++                anchors.fill: parent
++                radius: Math.round(8 * root.localScale)
++                gradient: Gradient {
++                    GradientStop { position: 0.0; color: "#2E3B50" }
++                    GradientStop { position: 0.5; color: "#1A2536" }
++                    GradientStop { position: 1.0; color: "#0F1622" }
++                }
++                border.width: 2
++                border.color: "#00F0FF" // Electric Cyan Bevel Glow
++
++                // Top & Bottom Metal Caps
++                Rectangle {
++                    width: parent.width - Math.round(10 * root.localScale)
++                    height: Math.round(4 * root.localScale)
++                    anchors.top: parent.top
++                    anchors.topMargin: Math.round(4 * root.localScale)
++                    anchors.horizontalCenter: parent.horizontalCenter
++                    color: "#4A5D7E"
++                    radius: 2
++                }
++                Rectangle {
++                    width: parent.width - Math.round(10 * root.localScale)
++                    height: Math.round(4 * root.localScale)
++                    anchors.bottom: parent.bottom
++                    anchors.bottomMargin: Math.round(4 * root.localScale)
++                    anchors.horizontalCenter: parent.horizontalCenter
++                    color: "#4A5D7E"
++                    radius: 2
++                }
++
++                // Inscribed Glowing Norse Runes
++                Column {
++                    anchors.centerIn: parent
++                    spacing: Math.round(2 * root.localScale)
++
++                    Text {
++                        anchors.horizontalCenter: parent.horizontalCenter
++                        text: "ᚦ" // Thurisaz (Thor's Hammer)
++                        font.pixelSize: Math.round(22 * root.localScale)
++                        font.bold: true
++                        color: "#FFD700" // Asgard Gold
++                    }
++
++                    Text {
++                        anchors.horizontalCenter: parent.horizontalCenter
++                        text: "ᛋ" // Sowilo (Lightning)
++                        font.pixelSize: Math.round(16 * root.localScale)
++                        font.bold: true
++                        color: "#00F0FF" // Electric Cyan
++                    }
++                }
++            }
++        }
++
++        // 📜 2. The Message Slab / Inscribed Parchment
++        Rectangle {
++            id: contentCard
++            width: parent.width - mjolnirHead.width - hammerRow.spacing
++            height: parent.height
++            anchors.verticalCenter: parent.verticalCenter
++            radius: Math.round(12 * root.localScale)
++            gradient: Gradient {
++                GradientStop { position: 0.0; color: "#182030" }
++                GradientStop { position: 0.35; color: "#101622" }
++                GradientStop { position: 1.0; color: "#0B0E15" }
++            }
++            border.width: 1.5
++            border.color: root.cUrgency === NotificationUrgency.Critical ? "#FF5555" : (cardHover.hovered ? "#00F0FF" : "#FFD700")
++            Behavior on border.color { ColorAnimation { duration: 200 } }
++            clip: true
++
++            // Interactive Click Handlers
++            TapHandler {
++                acceptedButtons: Qt.RightButton | Qt.MiddleButton
++                onTapped: root.startDismiss()
++            }
++
++            TapHandler {
++                acceptedButtons: Qt.LeftButton
++                onTapped: {
++                    if (root.current) {
++                        if (typeof root.current.invokeDefaultAction === "function") root.current.invokeDefaultAction()
++                        else if (typeof root.current.invokeDefault === "function") root.current.invokeDefault()
++                        else if (root.current.actions) {
++                            for (var i = 0; i < root.current.actions.length; i++) {
++                                if (root.current.actions[i].id === "default") {
++                                    root.current.actions[i].invoke()
++                                    break
++                                }
++                            }
++                        }
++                    }
++                    root.startDismiss()
++                }
++            }
++
++            // Hover Handler: Pauses timer when hovering to read!
++            HoverHandler {
++                id: cardHover
++                onHoveredChanged: {
++                    if (hovered) {
++                        autoTimer.pause()
++                    } else {
++                        if (root.showing) {
++                            autoTimer.resume()
++                        }
++                    }
++                }
++            }
++
++            // Countdown Lightning Progress Bar
++            Rectangle {
++                id: progressBar
++                anchors.bottom: parent.bottom
++                anchors.left: parent.left
++                height: Math.round(3 * root.localScale)
++                radius: Math.round(1.5 * root.localScale)
++                color: "#00F0FF"
++            }
++
++            // Notification Details
++            Column {
++                id: cardCol
++                anchors {
++                    left: parent.left
++                    right: parent.right
++                    top: parent.top
++                    leftMargin: Math.round(14 * root.localScale)
++                    rightMargin: Math.round(14 * root.localScale)
++                    topMargin: Math.round(10 * root.localScale)
++                }
++                spacing: Math.round(4 * root.localScale)
++
++                // Header Row (Icon + App Name + Close Button)
++                Row {
++                    width: parent.width
++                    height: Math.round(22 * root.localScale)
++                    spacing: Math.round(8 * root.localScale)
++
++                    // App Icon
++                    Item {
++                        width: Math.round(18 * root.localScale)
++                        height: Math.round(18 * root.localScale)
++                        anchors.verticalCenter: parent.verticalCenter
++
++                        Image {
++                            id: toastIcon
++                            anchors.fill: parent
++                            source: {
++                                var ic = root.cAppIcon
++                                if (ic === "") return ""
++                                if (ic.startsWith("/")) return "file://" + ic
++                                if (!Quickshell.hasThemeIcon(ic)) return ""
++                                return "image://icon/" + ic
++                            }
++                            fillMode: Image.PreserveAspectFit
++                            smooth: true
++                            visible: status === Image.Ready
++                        }
++                        Text {
++                            anchors.centerIn: parent
++                            visible: toastIcon.status !== Image.Ready
++                            text: "⚡"
++                            font.pixelSize: Math.round(12 * root.localScale)
++                            color: "#FFD700"
++                        }
++                    }
++
++                    // App Name (Asgard Gold)
++                    Text {
++                        width: parent.width - Math.round(46 * root.localScale)
++                        anchors.verticalCenter: parent.verticalCenter
++                        text: root.cAppName !== "" ? "⚡ " + root.cAppName : "⚡ Asgard Dispatch"
++                        color: "#FFD700"
++                        font.pixelSize: Math.round(11 * root.localScale)
++                        font.bold: true
++                        elide: Text.ElideRight
++                    }
++
++                    // Dismiss Button (✕)
++                    Item {
++                        width: Math.round(16 * root.localScale)
++                        height: Math.round(16 * root.localScale)
++                        anchors.verticalCenter: parent.verticalCenter
++
++                        Text {
++                            anchors.centerIn: parent
++                            text: "✕"
++                            color: closeHover.hovered ? "#FF5555" : "#8A99AD"
++                            font.pixelSize: Math.round(11 * root.localScale)
++                            font.bold: true
++                        }
++                        HoverHandler { id: closeHover }
++                        TapHandler {
++                            onTapped: root.startDismiss()
++                        }
++                    }
++                }
++
++                // Summary / Title
++                Text {
++                    width: parent.width
++                    text: root.cSummary
++                    color: "#FFFFFF"
++                    font.pixelSize: Math.round(13 * root.localScale)
++                    font.bold: true
++                    wrapMode: Text.WordWrap
++                    maximumLineCount: 2
++                    elide: Text.ElideRight
++                    visible: text !== ""
++                }
++
++                // Body
++                Text {
++                    width: parent.width
++                    text: root.cBody
++                    color: "#E2E8F0"
++                    font.pixelSize: Math.round(12 * root.localScale)
++                    wrapMode: Text.WordWrap
++                    maximumLineCount: 3
++                    elide: Text.ElideRight
++                    textFormat: Text.StyledText
++                    visible: text !== ""
++                }
++
++                // Action Buttons
++                Row {
++                    spacing: Math.round(6 * root.localScale)
++                    topPadding: Math.round(4 * root.localScale)
++                    bottomPadding: Math.round(6 * root.localScale)
++                    visible: (root.current?.actions?.length ?? 0) > 0
++
++                    Repeater {
++                        model: root.cActions
++                        delegate: Item {
++                            required property var modelData
++                            width: actionLbl.width + Math.round(20 * root.localScale)
++                            height: Math.round(24 * root.localScale)
++
++                            Rectangle {
++                                anchors.fill: parent
++                                radius: Math.round(6 * root.localScale)
++                                color: actHover.containsMouse ? "#2A3A55" : "#1A2536"
++                                border.width: 1
++                                border.color: actHover.containsMouse ? "#00F0FF" : "#2A3A55"
++                                Behavior on color { ColorAnimation { duration: 150 } }
++                            }
++                            Text {
++                                id: actionLbl
++                                anchors.centerIn: parent
++                                text: modelData?.text ?? ""
++                                color: "#00F0FF"
++                                font.pixelSize: Math.round(11 * root.localScale)
++                                font.bold: true
++                            }
++                            HoverHandler { id: actHover }
++                            TapHandler {
++                                onTapped: {
++                                    modelData?.invoke()
++                                    root.startDismiss()
++                                }
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
+ }
+diff --git a/src/popups/dashboard_tabs/AppLauncher.qml b/src/popups/dashboard_tabs/AppLauncher.qml
+index bc5f8c3..81c2d35 100644
+--- a/src/popups/dashboard_tabs/AppLauncher.qml
++++ b/src/popups/dashboard_tabs/AppLauncher.qml
+@@ -104,7 +104,7 @@ Item {
+                         loops: Animation.Infinite
+                         from: 0; to: 360
+                         duration: Anim.megaSlow
+-                        running: root.loading
++                        running: root.loading && root.visible // never spin while hidden
+                     }
+                 }
+                 Text {
+diff --git a/src/scripts/FanControl.sh b/src/scripts/FanControl.sh
+new file mode 100755
+index 0000000..fcc83a6
+--- /dev/null
++++ b/src/scripts/FanControl.sh
+@@ -0,0 +1,137 @@
++#!/usr/bin/env bash
++
++# FanControl.sh — Query and set fan profiles / thermal modes on Linux / ASUS VivoBook
++# Supports:
++# 1. ACPI Platform Profile (/sys/firmware/acpi/platform_profile)
++# 2. ASUS WMI Throttle Thermal Policy (/sys/devices/platform/asus-nb-wmi/throttle_thermal_policy)
++# 3. NBFC (Notebook Fan Control fallback)
++
++get_status() {
++    if [ -f /sys/firmware/acpi/platform_profile ]; then
++        local prof
++        prof=$(cat /sys/firmware/acpi/platform_profile 2>/dev/null)
++        case "$prof" in
++            quiet) echo "quiet" ;;
++            performance) echo "max" ;;
++            *) echo "auto" ;;
++        esac
++        return 0
++    elif [ -f /sys/devices/platform/asus-nb-wmi/throttle_thermal_policy ]; then
++        local pol
++        pol=$(cat /sys/devices/platform/asus-nb-wmi/throttle_thermal_policy 2>/dev/null)
++        case "$pol" in
++            2) echo "quiet" ;;
++            1) echo "max" ;;
++            *) echo "auto" ;;
++        esac
++        return 0
++    elif command -v nbfc >/dev/null 2>&1; then
++        local out
++        out=$(timeout 3 nbfc status 2>/dev/null)
++        if [ $? -eq 0 ] && [ -n "$out" ]; then
++            if echo "$out" | grep -qi "Auto Control Enabled.*true"; then
++                echo "auto"
++                return 0
++            fi
++            local spd
++            spd=$(echo "$out" | grep -i "Target Fan Speed" | grep -oE "[0-9.]+" | sort -n | tail -1)
++            if [ -n "$spd" ]; then
++                local int_spd="${spd%.*}"
++                if [ "$int_spd" -ge 70 ] 2>/dev/null; then
++                    echo "max"
++                elif [ "$int_spd" -le 40 ] 2>/dev/null; then
++                    echo "quiet"
++                else
++                    echo "auto"
++                fi
++                return 0
++            fi
++            echo "auto"
++            return 0
++        fi
++    fi
++    return 1
++}
++
++set_mode() {
++    local target="$1"
++    local prof pol nbfc_args
++
++    case "$target" in
++        quiet|2)
++            prof="quiet"
++            pol="2"
++            nbfc_args="set -s 30"
++            ;;
++        max|performance|1)
++            prof="performance"
++            pol="1"
++            nbfc_args="set -s 100"
++            ;;
++        auto|balanced|0|*)
++            prof="balanced"
++            pol="0"
++            nbfc_args="set -a"
++            ;;
++    esac
++
++    # 1. Direct sysfs write (instant, no password if permissions are granted via udev/tmpfiles)
++    if [ -w /sys/firmware/acpi/platform_profile ]; then
++        echo "$prof" > /sys/firmware/acpi/platform_profile 2>/dev/null && return 0
++    fi
++    if [ -w /sys/devices/platform/asus-nb-wmi/throttle_thermal_policy ]; then
++        echo "$pol" > /sys/devices/platform/asus-nb-wmi/throttle_thermal_policy 2>/dev/null && return 0
++    fi
++
++    # 2. Sudo without password (if configured in sudoers)
++    if sudo -n true 2>/dev/null; then
++        sudo -n sh -c "echo '$prof' > /sys/firmware/acpi/platform_profile 2>/dev/null || echo '$pol' > /sys/devices/platform/asus-nb-wmi/throttle_thermal_policy" && return 0
++    fi
++
++    # 3. pkexec (graphical polkit prompt)
++    if command -v pkexec >/dev/null 2>&1; then
++        pkexec sh -c "echo '$prof' > /sys/firmware/acpi/platform_profile 2>/dev/null || echo '$pol' > /sys/devices/platform/asus-nb-wmi/throttle_thermal_policy" && return 0
++    fi
++
++    # 4. NBFC fallback
++    if command -v nbfc >/dev/null 2>&1; then
++        timeout 5 nbfc $nbfc_args 2>/dev/null && return 0
++    fi
++
++    return 1
++}
++
++cycle_mode() {
++    local cur
++    cur=$(get_status)
++    case "$cur" in
++        auto)  set_mode "max" ;;
++        max)   set_mode "quiet" ;;
++        quiet) set_mode "auto" ;;
++        *)     set_mode "max" ;;
++    esac
++}
++
++case "$1" in
++    status)
++        get_status
++        ;;
++    set)
++        set_mode "$2"
++        ;;
++    cycle)
++        cycle_mode
++        ;;
++    available)
++        if [ -f /sys/firmware/acpi/platform_profile ] || [ -f /sys/devices/platform/asus-nb-wmi/throttle_thermal_policy ]; then
++            exit 0
++        elif command -v nbfc >/dev/null 2>&1 && timeout 2 nbfc status >/dev/null 2>&1; then
++            exit 0
++        fi
++        exit 1
++        ;;
++    *)
++        echo "Usage: $0 {status|set <quiet|auto|max>|cycle|available}"
++        exit 1
++        ;;
++esac
+diff --git a/src/services/WallpaperService.qml b/src/services/WallpaperService.qml
+index 862ddfd..eecd317 100644
+--- a/src/services/WallpaperService.qml
++++ b/src/services/WallpaperService.qml
+@@ -212,24 +212,8 @@ QtObject {
+     }
+ 
+     function updateBorders() {
+-        let cleanCol = String(Theme.active).replace('#', '')
+-
+-        // Build command based on config provider
+-        if (ShellState.configProvider === "lua") {
+-            // Using hl.config with RGB strings in Lua
+-            borderUpdateProc.command = [
+-                "bash", "-c",
+-                "hyprctl eval 'hl.config({ general = { [\"col.active_border\"] = { colors = { \"rgb(" + cleanCol + ")\" } } } })'"
+-            ]
+-        } else {
+-            // Using hyprctl keyword for .conf
+-            borderUpdateProc.command = [
+-                "bash", "-c",
+-                "hyprctl keyword general:col.active_border \"rgb(" + cleanCol + ")\""
+-            ]
+-        }
+-        
+-        borderUpdateProc.running = true
++        // Disabled: Allow custom Hyprland borders (Thor rotating electric gradient) to persist
++        return
+     }
+ 
+     property Process borderUpdateProc: Process {
+diff --git a/src/services/system/FanControl.qml b/src/services/system/FanControl.qml
+index 084a401..002e09e 100644
+--- a/src/services/system/FanControl.qml
++++ b/src/services/system/FanControl.qml
+@@ -18,23 +18,22 @@
+ 
+ import QtQuick
+ import Quickshell.Io
++import "../../"
+ 
+-// Controls fans via nbfc-linux.
+-// Queries nbfc status on startup and dashboard reveal to detect backend mode.
++// Controls fans / cooling profiles via ACPI platform profile, ASUS WMI, or NBFC.
+ //
+ // Modes:
+-//   "quiet" → nbfc set -s 30
+-//   "auto"  → nbfc set -a
+-//   "max"   → nbfc set -s 100
+-//
+-// Commands wrapped in `timeout 5` to prevent hanging on unavailable sensors.
++//   "quiet" → Quiet mode (silent / whisper, lowest fan curve)
++//   "auto"  → Balanced / Standard mode (dynamic fan curve)
++//   "max"   → Performance / Overboost mode (highest RPM ceiling / max cooling)
+ //
+ // Exposes:
+ //   string mode         — "quiet" | "auto" | "max"
+-//   bool   available    — true if nbfc is installed and responding
+-//   bool   busy         — true while a command is in flight
+-//   bool   active       — drives refresh on UI reveal
++//   bool   available    — true if fan control is supported on this system
++//   bool   busy         — true while a mode change command is in flight
++//   bool   active       — controls periodic polling
+ //   function setMode(m)
++//   function cycle()
+ //   function refresh()
+ 
+ QtObject {
+@@ -43,27 +42,31 @@ QtObject {
+     property string mode: "auto"
+     property bool available: false
+     property bool busy: false
+-    property bool active: false
++    property bool active: true
+ 
+-    onActiveChanged: {
+-        if (active && available && !busy) {
+-            refresh()
+-        }
+-    }
++    readonly property string scriptPath: Paths.installDir + "/src/scripts/FanControl.sh"
+ 
+     // ── Status query process ──────────────────────────────────────────────────
+     property var _queryProc: Process {
+-        command: ["sh", "-c", "timeout 5 nbfc status 2>/dev/null"]
+-        running: true
++        command: ["bash", root.scriptPath, "status"]
++        running: false
+         stdout: StdioCollector {
+-            onStreamFinished: root._parseStatus(text)
++            onStreamFinished: {
++                var txt = text.trim()
++                if (txt === "quiet" || txt === "auto" || txt === "max") {
++                    root.mode = txt
++                    root.available = true
++                }
++            }
+         }
+         onExited: (code) => {
+-            root.available = (code === 0)
++            if (code === 0) {
++                root.available = true
++            }
+         }
+     }
+ 
+-    // ── Mode command process ──────────────────────────────────────────────────
++    // ── Mode set process ──────────────────────────────────────────────────────
+     property var _proc: Process {
+         command: []
+         running: false
+@@ -73,38 +76,6 @@ QtObject {
+         }
+     }
+ 
+-    function _parseStatus(text) {
+-        if (!text || text.trim() === "") return
+-
+-        // Auto mode if auto control is enabled
+-        if (/Auto Control Enabled\s*:\s*true/i.test(text)) {
+-            root.mode = "auto"
+-            return
+-        }
+-
+-        // Manual mode: evaluate target fan speed
+-        var speeds = []
+-        var re = /Target Fan Speed\s*:\s*([0-9.]+)/gi
+-        var m
+-        while ((m = re.exec(text)) !== null) {
+-            speeds.push(parseFloat(m[1]))
+-        }
+-
+-        if (speeds.length > 0) {
+-            var maxSpeed = Math.max.apply(null, speeds)
+-            if (maxSpeed >= 70.0) {
+-                root.mode = "max"
+-            } else if (maxSpeed <= 40.0) {
+-                root.mode = "quiet"
+-            } else {
+-                root.mode = "auto"
+-            }
+-            return
+-        }
+-
+-        root.mode = "auto"
+-    }
+-
+     function refresh() {
+         if (root.busy) return
+         _queryProc.running = false
+@@ -116,11 +87,29 @@ QtObject {
+         root.mode = m
+         root.busy = true
+ 
+-        if      (m === "quiet") _proc.command = ["sh", "-c", "timeout 5 nbfc set -s 30"]
+-        else if (m === "max")   _proc.command = ["sh", "-c", "timeout 5 nbfc set -s 100"]
+-        else                    _proc.command = ["sh", "-c", "timeout 5 nbfc set -a"]
+-
++        _proc.command = ["bash", root.scriptPath, "set", m]
+         _proc.running = false
+         _proc.running = true
+     }
+-}
+\ No newline at end of file
++
++    function cycle() {
++        if (root.busy) return
++        var next = "auto"
++        if (root.mode === "auto") next = "max"
++        else if (root.mode === "max") next = "quiet"
++        else next = "auto"
++        setMode(next)
++    }
++
++    // ── Poll timer ────────────────────────────────────────────────────────────
++    property var _pollTimer: Timer {
++        interval: 3000
++        running: root.active && root.available
++        repeat: true
++        onTriggered: root.refresh()
++    }
++
++    Component.onCompleted: {
++        refresh()
++    }
++}
+diff --git a/src/state/ShellState.qml b/src/state/ShellState.qml
+index 53f99db..b30de4f 100644
+--- a/src/state/ShellState.qml
++++ b/src/state/ShellState.qml
+@@ -102,13 +102,8 @@ QtObject {
+     }
+ 
+     function applyZeroGaps() {
+-        zeroGapsProcess.running = false
+-        if (configProvider === "lua") {
+-            zeroGapsProcess.command = ["bash", "-c", "hyprctl eval \"hl.config({ general = { gaps_out = 0 } })\""]
+-        } else {
+-            zeroGapsProcess.command = ["hyprctl", "keyword", "general:gaps_out", "0"]
+-        }
+-        zeroGapsTimer.restart()
++        // Disabled: Respect user's Hyprland look_and_feel gaps configuration
++        return
+     }
+ 
+     property Process _saveConfigProc: Process {
+diff --git a/src/windows/DynamicSurface.qml b/src/windows/DynamicSurface.qml
+index 888ca3d..6f98cfb 100644
+--- a/src/windows/DynamicSurface.qml
++++ b/src/windows/DynamicSurface.qml
+@@ -81,6 +81,7 @@ PanelWindow {
+     // Mask logic: Combine frame borders + active notches + click shield. 
+     mask: Region {
+         Region { item: clickShield.isActive ? clickShield : null }
++        Region { item: (notificationToastView.showing && notificationToastView.opacity > 0) ? notificationToastView : null }
+         
+         // Top and Bottom frame borders
+         Region { x: 0; y: 0; width: root.width; height: Math.max(1, surfaceShape.frameThickness) }
+@@ -221,9 +222,8 @@ PanelWindow {
+             return Math.round(Theme.notchHeight * root.localScale);
+         }
+         rightNotchWidth: {
+-            if (ShellState.focusMode && !(PrefsService.focusModeHoverExpand && (fmRightHov.hovered || rightNotchHover.hovered)) && !SurfaceState.isRightExpanded && !Popups.notificationToastOpen) return 0.001;
++            if (ShellState.focusMode && !(PrefsService.focusModeHoverExpand && (fmRightHov.hovered || rightNotchHover.hovered)) && !SurfaceState.isRightExpanded) return 0.001;
+             if (!SurfaceState.isRightExpanded) {
+-                if (Popups.notificationToastOpen) return notificationToastView.toastWidth + Math.round(Theme.cornerRadius * root.localScale);
+                 return Math.max(Math.round(Theme.rNotchMinWidth * localScale), Math.min(Math.round(Theme.rNotchMaxWidth * localScale), rightContent.implicitWidth + Math.round(Theme.notchPadding * 2 * localScale)));
+             }
+             if (SurfaceState.activeContent === "network") return Math.round(Theme.networkPopupWidth * root.localScale) + Math.round(Theme.cornerRadius * root.localScale);
+@@ -231,9 +231,8 @@ PanelWindow {
+             return Math.round(Theme.popupMaxWidth * root.localScale);
+         }
+         rightNotchHeight: {
+-            if (ShellState.focusMode && !(PrefsService.focusModeHoverExpand && (fmRightHov.hovered || rightNotchHover.hovered)) && !SurfaceState.isRightExpanded && !Popups.notificationToastOpen) return surfaceShape.innerRadius;
++            if (ShellState.focusMode && !(PrefsService.focusModeHoverExpand && (fmRightHov.hovered || rightNotchHover.hovered)) && !SurfaceState.isRightExpanded) return surfaceShape.innerRadius;
+             if (!SurfaceState.isRightExpanded) {
+-                if (Popups.notificationToastOpen) return notificationToastView.targetHeight;
+                 return Math.round(Theme.notchHeight * root.localScale);
+             }
+             if (SurfaceState.activeContent === "network") return Math.round(648 * root.localScale);
+@@ -341,7 +340,7 @@ PanelWindow {
+         anchors.topMargin: Math.round(Theme.borderWidth * root.localScale)
+         clip: true
+         
+-        opacity: (ShellState.focusMode && !(PrefsService.focusModeHoverExpand && (fmRightHov.hovered || rightNotchHover.hovered)) && !SurfaceState.isRightExpanded && !Popups.notificationToastOpen) ? 0 : 1
++        opacity: (ShellState.focusMode && !(PrefsService.focusModeHoverExpand && (fmRightHov.hovered || rightNotchHover.hovered)) && !SurfaceState.isRightExpanded) ? 0 : 1
+         Behavior on opacity { NumberAnimation { duration: Anim.transition; easing.type: Anim.globalCurve; easing.overshoot: Anim.globalOvershoot; easing.amplitude: Anim.globalAmplitude; easing.period: Anim.globalPeriod } }
+         
+         Item {
+@@ -393,19 +392,6 @@ PanelWindow {
+             
+             Behavior on opacity { NumberAnimation { duration: Anim.transition; easing.type: Anim.globalCurve; easing.overshoot: Anim.globalOvershoot; easing.amplitude: Anim.globalAmplitude; easing.period: Anim.globalPeriod } }
+         }
+-
+-        NotificationToast {
+-            id: notificationToastView
+-            localScale: root.localScale
+-            anchors.top: parent.top
+-            anchors.left: parent.left
+-            anchors.right: parent.right
+-            anchors.bottom: parent.bottom
+-            
+-            opacity: Popups.notificationToastOpen && !Popups.notificationsOpen ? 1 : 0
+-            visible: opacity > 0
+-            Behavior on opacity { NumberAnimation { duration: Anim.transition; easing.type: Anim.globalCurve; easing.overshoot: Anim.globalOvershoot; easing.amplitude: Anim.globalAmplitude; easing.period: Anim.globalPeriod } }
+-        }
+     }
+ 
+     Item {
+@@ -502,4 +488,10 @@ PanelWindow {
+         }
+     }
+ 
++    // ── Thor Mjölnir Interactive Notification Toast ──
++    NotificationToast {
++        id: notificationToastView
++        localScale: root.localScale
++        z: 9999
++    }
+ }
+\ No newline at end of file
