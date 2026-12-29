@@ -1822,6 +1822,33 @@ index be60c65..ca07745 100644
                          from: expandedTitleBox.width
                          to: -expandedTitleMetrics.width
                          duration: Math.max(1, (expandedTitleMetrics.width + expandedTitleBox.width) * 20)
+diff --git a/src/services/notifications/NotificationService.qml b/src/services/notifications/NotificationService.qml
+index 342a2d2..7dfa87d 100644
+--- a/src/services/notifications/NotificationService.qml
++++ b/src/services/notifications/NotificationService.qml
+@@ -53,16 +53,17 @@ NotificationServer {
+ 
+         root.list = [n, ...root.list]
+         
++        // Before the mute check, so muted ones also leave the list when closed
++        n.onClosed.connect(function() {
++            root.list = root.list.filter(function(x) { return x !== n })
++        })
++
+         if (ShellState.dnd) return
+-        
++
+         if (root._ready) {
+             root.notificationAdded(n)
+         }
+ 
+-         n.onClosed.connect(function() {
+-            root.list = root.list.filter(function(x) { return x !== n })
+-        })
+-
+         if (n.expireTimeout > 0) {
+             var ms = Math.round(n.expireTimeout < 1000 ? n.expireTimeout * 1000 : n.expireTimeout)
+             var timer = Qt.createQmlObject('import QtQuick; Timer { interval: ' + ms + '; running: true; repeat: false }', root)
 diff --git a/src/services/system/FanControl.qml b/src/services/system/FanControl.qml
 index 084a401..002e09e 100644
 --- a/src/services/system/FanControl.qml

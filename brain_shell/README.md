@@ -7,6 +7,7 @@
 - Fan control module
 - Storm-colored music visualizer that no longer rebuilds its bars every frame, and no hidden scrolling titles (46% to 11% of a core while playing)
 - Living wallpaper with depth parallax, and idle detection for the saga
+- Muted notifications now leave the list once closed
 - Elder Futhark rune workspaces (needs `noto-fonts` for the runes)
 - Idle and lockscreen config, with screen-off fixed for Lua Hyprland
 - Launcher spinner no longer animates while hidden (about 20% of a CPU core saved)
