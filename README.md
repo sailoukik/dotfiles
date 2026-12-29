@@ -33,6 +33,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **ᚺ Heimdall, the All-Seeing Search (`Super + Space`)**:
   One menu for open windows, clipboard history and files in your home folder. Add `win`, `clip` or `file` to a search to narrow it. Hidden and git-ignored files are left out.
 
+* **🌈 Bifrost Scratchpad (``Super + ` ``)**:
+  A drop-down terminal with a six-color rainbow border that opens over any workspace. Whatever is running in it keeps going while it is hidden.
+
 * **🐱 Handcrafted Thor Kitty Terminal Theme**:
   Standalone `thor_theme.conf` featuring Asgard gold active tabs, electric cyan beam cursor, and high-contrast Norse terminal color palette.
 
@@ -80,6 +83,7 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | Keybinding | Action |
 | :--- | :--- |
 | `Super + Return` | **Summon Kitty Terminal** *(+ Lightning Flash & Thunder Strike)* |
+| ``Super + ` `` | **Bifrost Scratchpad**: Show / Hide the Drop-Down Terminal |
 | `Super + R` | **Summon Realm Launcher (Rofi)** |
 | `Super + Space` | **Heimdall**: Search Windows, Clipboard & Files *(Alt + Enter opens a file's folder)* |
 | `Super + W` | Launch Brave Browser |
@@ -147,7 +151,8 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── autostart.lua       # Startup daemons (swww, hypridle, quickshell, polkit, cliphist, udiskie)
 │   │   ├── look_and_feel.lua   # Quad-color borders, cyan shadows, blur, dimming
 │   │   ├── animations.lua      # Spring physics, layer pops, shadow blooms
-│   │   └── keybinds.lua        # App launchers, window management, audio triggers
+│   │   ├── keybinds.lua        # App launchers, window management, audio triggers
+│   │   └── scratchpad.lua      # Bifrost drop-down terminal
 │   ├── shaders/                # 🌌 GLES 3.0 Post-Processing Shaders
 │   │   ├── thor_vibrance.frag  # Atmospheric color grading & storm vignette
 │   │   └── lightning_flash.frag# High-intensity 60ms thunder strobe

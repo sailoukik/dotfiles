@@ -7,6 +7,7 @@ dofile(modules_dir .. "autostart.lua")
 dofile(modules_dir .. "look_and_feel.lua")
 dofile(modules_dir .. "animations.lua")
 dofile(modules_dir .. "keybinds.lua")
+dofile(modules_dir .. "scratchpad.lua")
 
 -- >>> Brain Shell Startup >>>
 --dofile(os.getenv("HOME") .. "/.config/Brain_Shell/BrainShell-hyprland.lua")
