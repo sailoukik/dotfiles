@@ -39,6 +39,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **ᛏ Worthy Mode**:
   One key for gaming and compiling. Turns off animations, blur, shadows, gaps and rounding, and switches to the performance power profile. Leaving it restores the previous profile and effects. Changing the profile uses Brain_Shell's fan control helper and may ask for your password.
 
+* **ᚺ Ragnarok Alerts**:
+  Active borders pulse red when the battery drops to 15% or the CPU holds 95°C, then stay red until you plug in or it cools below 88°C. Preview it with `~/.config/hypr/scripts/ragnarok.sh test`.
+
 * **🔊 Complete Tactile Audio Feedback**:
   Synthesized 44.1kHz sound effects wired into core desktop interactions:
   * **`thunder_strike.wav`**: Terminal launch strike.
@@ -149,6 +152,7 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── thunder_flash.sh    # Lightning strobe controller
 │   │   ├── toggle_shader.sh    # Atmospheric shader toggle
 │   │   ├── power_mode.sh       # Odin's Sleep and Worthy Mode
+│   │   ├── ragnarok.sh         # Low battery and overheating border alerts
 │   │   ├── screenshot.sh       # Sound-enhanced screenshot capture
 │   │   └── lock.sh             # Mjölnir sound-enhanced session lock
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects
