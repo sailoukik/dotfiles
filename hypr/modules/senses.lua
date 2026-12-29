@@ -25,5 +25,5 @@ for i = 1, 10 do
 		play("hammer_throw", 0.6)
 		hl.dispatch(hl.dsp.window.move({ workspace = i }))
 		if thor_mode ~= "worthy" then hl.exec_cmd("sleep 0.3; " .. hypr .. "scripts/thunder_flash.sh") end
-	end)
+	end, { description = "Realms: Throw window to a realm" })
 end

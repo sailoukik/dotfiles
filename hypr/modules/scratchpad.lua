@@ -17,4 +17,4 @@ hl.window_rule({
 	border_size = 3,
 })
 
-hl.bind("SUPER + grave", hl.dsp.workspace.toggle_special("bifrost"))
+hl.bind("SUPER + grave", hl.dsp.workspace.toggle_special("bifrost"), { description = "Apps: Drop-down terminal" })

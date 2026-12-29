@@ -78,6 +78,12 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **ᚦ Elder Futhark Norse Starship Prompt & Fastfetch Mjölnir ASCII**:
   Prompt utilizing authentic runes (`ᚦ` Thurisaz for user might, `ᛋ` Sowilo for lightning execution status, `ᚱ` Raido for path journey) alongside a minimalist ASCII Mjölnir system spec card.
 
+* **🌈 Bifrost Overview (`Super + Tab`)**:
+  All ten realms on the branches of Yggdrasil, with a preview of every window. Click a realm or window to travel there, or drag a window to throw it to another realm. Each window is captured once, so nothing keeps drawing.
+
+* **ᚱ Shortcut Tablet (`Super + /`)**:
+  A searchable list of every shortcut, read from the running Hyprland. Give a new bind a `description = "Apps: Name"` and it shows up by itself.
+
 * **⚒ Mjölnir Lock Screen**:
   The hammer slams down when you lock, a rune lights up for each character you type, and a wrong password leaves it unmoved: *You are not worthy*. Hyprland itself keeps the session locked, and `hyprlock` takes over if anything goes wrong. `Plain lock` switches to it by hand.
 
@@ -130,6 +136,8 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | `Shift + Print` | Save the Whole Monitor |
 | `Super + L` | **Mjölnir Lock Screen** |
 | `Super + S` | **Saga** of Your Day |
+| `Super + Tab` | **Bifrost Overview** of All Workspaces |
+| `Super + /` | Searchable **Shortcut Tablet** |
 | `Super + Shift + S` | Toggle Thor Atmospheric Screen Shader |
 | `Super + Shift + O` | Toggle Odin's Sleep Battery Mode |
 | `Super + Shift + W` | Toggle Worthy Mode (Maximum Performance) |
@@ -187,7 +195,7 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── saga.lua            # Notes the focused app for the saga
 │   │   └── uru.lua             # Metal window frame settings
 │   ├── assets/                 # Metal frame, hammer and wallpaper depth map
-│   ├── quickshell/             # Screenshot overlay, saga card, lock screen, parallax shader
+│   ├── quickshell/             # Overview, shortcut tablet, saga, lock screen, screenshots, parallax shader
 │   ├── shaders/                # 🌌 GLES 3.0 Post-Processing Shaders
 │   │   ├── thor_vibrance.frag  # Atmospheric color grading & storm vignette
 │   │   └── lightning_flash.frag# High-intensity 60ms thunder strobe
@@ -202,7 +210,8 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── uru_borders.sh      # Build and load the metal frame plugin
 │   │   ├── screenshot.sh       # Screenshot capture and saving
 │   │   └── lock.sh             # Mjölnir lock screen with hyprlock as fallback
-│   │   ├── saga.sh, saga.py    # Saga card and its numbers
+│   │   ├── overlay.sh          # Open or close the saga, overview and shortcut tablet
+│   │   ├── saga.py             # Numbers and verses for the saga card
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects
 │   │   ├── thunder_strike.wav  # Dual-phase lightning boom & sub-bass rumble
 │   │   ├── electric_snap.wav   # Static electric discharge

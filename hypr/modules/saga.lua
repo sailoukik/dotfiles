@@ -26,5 +26,5 @@ hl.exec_cmd("mkdir -p " .. dir)
 hl.on("window.active", function() tick(false) end)
 hl.timer(function() tick(true) end, { timeout = 60000, type = "repeat" })
 
-hl.bind("SUPER + S", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/saga.sh"))
+hl.bind("SUPER + S", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/overlay.sh saga"), { description = "Thor: Saga of your day" })
 hl.layer_rule({ name = "thor-saga", match = { namespace = "thor-saga" }, blur = true, ignore_alpha = 0.3 })

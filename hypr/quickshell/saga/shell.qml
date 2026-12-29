@@ -1,4 +1,4 @@
-// ᛊ Saga card: opened by scripts/saga.sh and quits when closed
+// ᛊ Saga card: opened by scripts/overlay.sh and quits when closed
 //   ← → other days      Esc or click outside   close
 
 import QtQuick
