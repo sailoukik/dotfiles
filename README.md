@@ -33,6 +33,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **🐱 Handcrafted Thor Kitty Terminal Theme**:
   Standalone `thor_theme.conf` featuring Asgard gold active tabs, electric cyan beam cursor, and high-contrast Norse terminal color palette.
 
+* **ᛟ Odin's Sleep Battery Mode**:
+  Unplugging the charger stops the rotating border, drops shadows and lightens blur. Plugging back in restores the full storm with a lightning flash and thunder strike.
+
 * **🔊 Complete Tactile Audio Feedback**:
   Synthesized 44.1kHz sound effects wired into core desktop interactions:
   * **`thunder_strike.wav`**: Terminal launch strike.
@@ -85,6 +88,8 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | `Super + Print` | Save Screenshot Area to `~/Pictures/Screenshots` |
 | `Super + L` | Lock Screen with Hyprlock *(+ Mjölnir Strike Sound)* |
 | `Super + Shift + S` | Toggle Thor Atmospheric Screen Shader |
+| `Super + Shift + O` | Toggle Odin's Sleep Battery Mode |
+| `Super + Left / Right Mouse Drag` | Move / Resize Window |
 
 ---
 
@@ -139,6 +144,7 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── launch_kitty.sh     # Terminal summoner (Sound + Flash + Launch)
 │   │   ├── thunder_flash.sh    # Lightning strobe controller
 │   │   ├── toggle_shader.sh    # Atmospheric shader toggle
+│   │   ├── power_mode.sh       # Odin's Sleep battery mode
 │   │   ├── screenshot.sh       # Sound-enhanced screenshot capture
 │   │   └── lock.sh             # Mjölnir sound-enhanced session lock
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects
@@ -154,6 +160,9 @@ The installer lists any missing optional apps (it never installs packages itself
 ├── waybar/                     # 📊 Waybar Status Bar
 │   ├── config.jsonc            # Clean modular layout
 │   └── style.css               # Themed styling & borders
+├── brain_shell/                # 🐚 Thor patch for Brain_Shell (Quickshell)
+│   ├── thor.patch              # Toast, fan control, idle and performance fixes
+│   └── README.md               # How to apply and refresh the patch
 ├── cava/                       # 🎵 CAVA Audio Visualizer
 │   └── config                  # 8-stage electric gradient configuration
 ├── fastfetch/                  # 🛡️ Fastfetch System Information

@@ -3,6 +3,7 @@
 
 SHADER_PATH="$HOME/.config/hypr/shaders/thor_vibrance.frag"
 CURRENT=$(hyprctl getoption decoration:screen_shader | grep "str:" | awk '{print $2}')
+[ "$CURRENT" = "[[EMPTY]]" ] && CURRENT="" # Hyprland's marker for no shader
 
 if [ -n "$CURRENT" ]; then
     hyprctl eval 'hl.config({ decoration = { screen_shader = "" } })'

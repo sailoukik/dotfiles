@@ -11,4 +11,10 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
 	hl.exec_cmd("udiskie")
+	hl.exec_cmd("$HOME/.config/hypr/scripts/power_mode.sh watch") -- Odin's Sleep on battery
+end)
+
+-- A reload restores full effects, so put the current power mode back
+hl.on("config.reloaded", function()
+	hl.exec_cmd("$HOME/.config/hypr/scripts/power_mode.sh reapply")
 end)
