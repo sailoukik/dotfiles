@@ -1,3 +1,53 @@
+diff --git a/src/components/DiskBar.qml b/src/components/DiskBar.qml
+index eab545f..b020347 100644
+--- a/src/components/DiskBar.qml
++++ b/src/components/DiskBar.qml
+@@ -38,8 +38,8 @@ Item {
+     implicitHeight: Math.round(40 * localScale)
+ 
+     readonly property color barColor: {
+-        if (usedPct >= 90) return "#f38ba8"
+-        if (usedPct >= 75) return "#f5c47a"
++        if (usedPct >= 90) return "#FF5555"
++        if (usedPct >= 75) return "#FFC247"
+         return Theme.active
+     }
+ 
+diff --git a/src/components/IconBtn.qml b/src/components/IconBtn.qml
+index d76dc4f..713cd98 100644
+--- a/src/components/IconBtn.qml
++++ b/src/components/IconBtn.qml
+@@ -37,7 +37,7 @@ Rectangle {
+         anchors.centerIn: parent
+         text: root.text
+         
+-        color: hover.hovered ? Theme.background : root.textColor
++        color: hover.hovered ? Theme.onActive : root.textColor
+         
+         font.pixelSize: root.fontSize
+     }
+diff --git a/src/components/ProfileButton.qml b/src/components/ProfileButton.qml
+index b5b19ca..31f765b 100644
+--- a/src/components/ProfileButton.qml
++++ b/src/components/ProfileButton.qml
+@@ -61,7 +61,7 @@ Item {
+             visible:        root.icon !== ""
+             text:           root.icon
+             font.pixelSize: Math.round(12 * localScale)
+-            color:          root.active ? Theme.background : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.7)
++            color:          root.active ? Theme.onActive : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.7)
+             anchors.verticalCenter: parent.verticalCenter
+             Behavior on color { ColorAnimation { duration: Anim.color} }
+         }
+@@ -70,7 +70,7 @@ Item {
+             text:           root.label
+             font.pixelSize: Math.round(11 * localScale)
+             font.weight:    root.active ? Font.Medium : Font.Normal
+-            color:          root.active ? Theme.background : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.7)
++            color:          root.active ? Theme.onActive : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.7)
+             anchors.verticalCenter: parent.verticalCenter
+             Behavior on color { ColorAnimation { duration: Anim.color} }
+         }
 diff --git a/src/config/hypridle.conf b/src/config/hypridle.conf
 index c55f2e4..be89839 100644
 --- a/src/config/hypridle.conf
@@ -383,6 +433,63 @@ index 3b537dd..f6350bc 100644
  									}
  								}
  							}
+diff --git a/src/modules/Center/ScreenRecordActiveDelegate.qml b/src/modules/Center/ScreenRecordActiveDelegate.qml
+index 9f05fb6..c9254bd 100644
+--- a/src/modules/Center/ScreenRecordActiveDelegate.qml
++++ b/src/modules/Center/ScreenRecordActiveDelegate.qml
+@@ -48,7 +48,7 @@ Item {
+         // Pulsing red dot
+         Rectangle {
+             width:  Math.round(8 * localScale); height: Math.round(8 * localScale); radius: Math.round(4 * localScale)
+-            color:  "#ff4444"
++            color:  "#FF5555"
+             anchors.verticalCenter: parent.verticalCenter
+             SequentialAnimation on opacity {
+                 running: ScreenRecService.recording
+@@ -149,7 +149,7 @@ Item {
+                 anchors.centerIn: parent
+                 text:           "⏹"
+                 font.pixelSize: Math.round(10 * localScale)
+-                color:          "#ff9999"
++                color:          "#FF9C9C"
+             }
+             HoverHandler { id: recStopH }
+             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ScreenRecService.stopRecording() }
+diff --git a/src/modules/Center/ScreenRecordSetupDelegate.qml b/src/modules/Center/ScreenRecordSetupDelegate.qml
+index 161f5e4..ab52647 100644
+--- a/src/modules/Center/ScreenRecordSetupDelegate.qml
++++ b/src/modules/Center/ScreenRecordSetupDelegate.qml
+@@ -44,7 +44,7 @@ Item {
+             anchors.left: parent.left
+             anchors.leftMargin: Math.round(10 * localScale)
+             width: Math.round(8 * localScale); height: Math.round(8 * localScale); radius: width / 2
+-            color: "#ff4444"
++            color: "#FF5555"
+             anchors.verticalCenter: parent.verticalCenter
+         }
+ 
+diff --git a/src/modules/Left/ControlPanel.qml b/src/modules/Left/ControlPanel.qml
+index 0640991..e8a011f 100644
+--- a/src/modules/Left/ControlPanel.qml
++++ b/src/modules/Left/ControlPanel.qml
+@@ -25,7 +25,7 @@ import "../../"
+ IconBtn {
+     id: rootBtn
+     text: ""
+-    textColor: "#1793d1"
++    textColor: "#00F0FF"
+ 
+     Process {
+         id: osProcess
+@@ -39,7 +39,7 @@ IconBtn {
+ 
+                 if (osId === "arch") {
+                     rootBtn.text = ""
+-                    rootBtn.textColor = "#1793d1"
++                    rootBtn.textColor = "#00F0FF"
+                     rootBtn.fontSize = smallSize
+                 } else if (osId === "nixos") {
+                     rootBtn.text = ""
 diff --git a/src/modules/Left/Workspaces.qml b/src/modules/Left/Workspaces.qml
 index fa5a1d5..acbb30a 100644
 --- a/src/modules/Left/Workspaces.qml
@@ -503,9 +610,28 @@ index fa5a1d5..acbb30a 100644
          }
      }
  }
+diff --git a/src/modules/Right/BatteryStatus.qml b/src/modules/Right/BatteryStatus.qml
+index c4ba99b..7b68b6f 100644
+--- a/src/modules/Right/BatteryStatus.qml
++++ b/src/modules/Right/BatteryStatus.qml
+@@ -109,10 +109,10 @@ Item {
+     readonly property color iconColor: {
+         if (full)      return Theme.active
+         if (charging)  return Theme.active
+-        if (pct <= 5)  return "#ff4444"
+-        if (pct <= 10) return "#ff6b00"
+-        if (pct <= 20) return "#ffcc00"
+-        if (pct <= 30) return "#ff9900"
++        if (pct <= 5)  return "#FF5555"
++        if (pct <= 10) return "#FF8C2B"
++        if (pct <= 20) return "#FFD700"
++        if (pct <= 30) return "#FFC247"
+         return Theme.text
+     }
+ 
 diff --git a/src/modules/Right/Fan.qml b/src/modules/Right/Fan.qml
 new file mode 100644
-index 0000000..5f3212c
+index 0000000..e1de680
 --- /dev/null
 +++ b/src/modules/Right/Fan.qml
 @@ -0,0 +1,273 @@
@@ -655,14 +781,14 @@ index 0000000..5f3212c
 +
 +                    Text {
 +                        text: "󱗰"
-+                        color: quietBtn.isCurrent ? Theme.background : (qHov.hovered ? Theme.active : Theme.text)
++                        color: quietBtn.isCurrent ? Theme.onActive : (qHov.hovered ? Theme.active : Theme.text)
 +                        font.pixelSize: Math.round(13 * localScale)
 +                        anchors.verticalCenter: parent.verticalCenter
 +                    }
 +                    Text {
 +                        text: "Quiet"
 +                        visible: qHov.hovered || quietBtn.isCurrent
-+                        color: quietBtn.isCurrent ? Theme.background : Theme.text
++                        color: quietBtn.isCurrent ? Theme.onActive : Theme.text
 +                        font.pixelSize: Math.round(11 * localScale)
 +                        font.weight: quietBtn.isCurrent ? Font.Bold : Font.Normal
 +                        anchors.verticalCenter: parent.verticalCenter
@@ -699,14 +825,14 @@ index 0000000..5f3212c
 +
 +                    Text {
 +                        text: "󰁪"
-+                        color: autoBtn.isCurrent ? Theme.background : (aHov.hovered ? Theme.active : Theme.text)
++                        color: autoBtn.isCurrent ? Theme.onActive : (aHov.hovered ? Theme.active : Theme.text)
 +                        font.pixelSize: Math.round(13 * localScale)
 +                        anchors.verticalCenter: parent.verticalCenter
 +                    }
 +                    Text {
 +                        text: "Auto"
 +                        visible: aHov.hovered || autoBtn.isCurrent
-+                        color: autoBtn.isCurrent ? Theme.background : Theme.text
++                        color: autoBtn.isCurrent ? Theme.onActive : Theme.text
 +                        font.pixelSize: Math.round(11 * localScale)
 +                        font.weight: autoBtn.isCurrent ? Font.Bold : Font.Normal
 +                        anchors.verticalCenter: parent.verticalCenter
@@ -743,14 +869,14 @@ index 0000000..5f3212c
 +
 +                    Text {
 +                        text: "󱓞"
-+                        color: maxBtn.isCurrent ? Theme.background : (mHov.hovered ? Theme.active : Theme.text)
++                        color: maxBtn.isCurrent ? Theme.onActive : (mHov.hovered ? Theme.active : Theme.text)
 +                        font.pixelSize: Math.round(13 * localScale)
 +                        anchors.verticalCenter: parent.verticalCenter
 +                    }
 +                    Text {
 +                        text: "Max"
 +                        visible: mHov.hovered || maxBtn.isCurrent
-+                        color: maxBtn.isCurrent ? Theme.background : Theme.text
++                        color: maxBtn.isCurrent ? Theme.onActive : Theme.text
 +                        font.pixelSize: Math.round(11 * localScale)
 +                        font.weight: maxBtn.isCurrent ? Font.Bold : Font.Normal
 +                        anchors.verticalCenter: parent.verticalCenter
@@ -782,6 +908,19 @@ index 0000000..5f3212c
 +        }
 +    }
 +}
+diff --git a/src/modules/Right/Network.qml b/src/modules/Right/Network.qml
+index 712db8f..2c2090b 100644
+--- a/src/modules/Right/Network.qml
++++ b/src/modules/Right/Network.qml
+@@ -53,7 +53,7 @@ Item {
+     readonly property color _netColor: {
+         if (!_ethernet && _signal <= 0) return Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.28)
+         if (_connectivity === "none")   return Theme.error
+-        if (_limited)                   return "#f5c47a"
++        if (_limited)                   return "#FFC247"
+         return hov.hovered ? Theme.active : Theme.text
+     }
+ 
 diff --git a/src/modules/Right/RightContent.qml b/src/modules/Right/RightContent.qml
 index 66424ef..0a815c3 100644
 --- a/src/modules/Right/RightContent.qml
@@ -810,6 +949,19 @@ index f25d33d..1cb868d 100644
                              from: miniTitleText.parent.width
                              to: -miniTitleMetrics.width
                              duration: Math.max(0, (miniTitleMetrics.width + miniTitleText.parent.width) * 25)
+diff --git a/src/popups/NotificationList.qml b/src/popups/NotificationList.qml
+index 4212321..8a6d6d6 100644
+--- a/src/popups/NotificationList.qml
++++ b/src/popups/NotificationList.qml
+@@ -160,7 +160,7 @@ Item {
+         readonly property color urgencyColor: {
+             if (!notification) return Theme.active
+             switch (notification.urgency) {
+-                case NotificationUrgency.Critical: return "#e06c75"
++                case NotificationUrgency.Critical: return "#FF5555"
+                 case NotificationUrgency.Low:      return Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.25)
+                 default:                           return Theme.active
+             }
 diff --git a/src/popups/NotificationToast.qml b/src/popups/NotificationToast.qml
 index 5dd7464..c35fbd0 100644
 --- a/src/popups/NotificationToast.qml
@@ -1582,6 +1734,19 @@ index 5dd7464..c35fbd0 100644
 +        }
 +    }
  }
+diff --git a/src/popups/WifiTab.qml b/src/popups/WifiTab.qml
+index 838c470..623fd46 100644
+--- a/src/popups/WifiTab.qml
++++ b/src/popups/WifiTab.qml
+@@ -388,7 +388,7 @@ Item {
+                                                 ? "No Internet"
+                                                 : "Connected"
+                                         font.pixelSize: Math.round(10 * localScale)
+-                                        color: NetworkService.connectivity === "full" ? Theme.active : Qt.rgba(245/255, 196/255, 122/255, 1.0)
++                                        color: NetworkService.connectivity === "full" ? Theme.active : Qt.rgba(1, 194/255, 71/255, 1.0)
+                                     }
+                                 }
+                             }
 diff --git a/src/popups/dashboard_tabs/AppLauncher.qml b/src/popups/dashboard_tabs/AppLauncher.qml
 index bc5f8c3..81c2d35 100644
 --- a/src/popups/dashboard_tabs/AppLauncher.qml
@@ -1595,6 +1760,56 @@ index bc5f8c3..81c2d35 100644
                      }
                  }
                  Text {
+diff --git a/src/popups/dashboard_tabs/KanbanDatePicker.qml b/src/popups/dashboard_tabs/KanbanDatePicker.qml
+index 05846cc..f5f6fdb 100644
+--- a/src/popups/dashboard_tabs/KanbanDatePicker.qml
++++ b/src/popups/dashboard_tabs/KanbanDatePicker.qml
+@@ -242,7 +242,7 @@ Item {
+                                 anchors.centerIn: parent
+                                 text: modelData.n
+                                 font.pixelSize: Math.round(9 * localScale); font.weight: isSel ? Font.Bold : Font.Normal
+-                                color: isSel ? Theme.background
++                                color: isSel ? Theme.onActive
+                                     : modelData.cur ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.78) : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.14)
+                             }
+                         }
+diff --git a/src/popups/dashboard_tabs/KanbanTaskCard.qml b/src/popups/dashboard_tabs/KanbanTaskCard.qml
+index f7fc1a1..7d972b8 100644
+--- a/src/popups/dashboard_tabs/KanbanTaskCard.qml
++++ b/src/popups/dashboard_tabs/KanbanTaskCard.qml
+@@ -110,8 +110,8 @@ Item {
+     // Dynamic Glow: stronger, smoother color tinting
+     readonly property real dragAmt: Math.abs(dragX) / (65.0 * localScale)
+     readonly property color dragTint: {
+-        if (dragX >  Math.round(2 * localScale)) return Qt.rgba(166/255, 227/255, 161/255, dragAmt * 0.35)
+-        if (dragX < Math.round(-2 * localScale)) return Qt.rgba(243/255, 139/255, 168/255, dragAmt * 0.35)
++        if (dragX >  Math.round(2 * localScale)) return Qt.rgba(80/255, 250/255, 123/255, dragAmt * 0.35)
++        if (dragX < Math.round(-2 * localScale)) return Qt.rgba(1, 85/255, 85/255, dragAmt * 0.35)
+         return "transparent"
+     }
+ 
+@@ -122,9 +122,9 @@ Item {
+         color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.05)
+         border.color: {
+             var u = card.taskData ? card.taskData.urgency : ""
+-            if (u === "high")   return Qt.rgba(243/255, 139/255, 168/255, 0.45)
+-            if (u === "medium") return Qt.rgba(249/255, 226/255, 175/255, 0.35)
+-            if (u === "low")    return Qt.rgba(166/255, 227/255, 161/255, 0.35)
++            if (u === "high")   return Qt.rgba(1, 85/255, 85/255, 0.45)
++            if (u === "medium") return Qt.rgba(1, 215/255, 0, 0.35)
++            if (u === "low")    return Qt.rgba(80/255, 250/255, 123/255, 0.35)
+             return Theme.border
+         }
+         border.width: 1
+@@ -205,7 +205,7 @@ Item {
+                             Text {
+                                 id: uT; anchors.centerIn: parent; font.pixelSize: Math.round(9 * localScale)
+                                 text: modelData === "" ? "None" : modelData.charAt(0).toUpperCase() + modelData.slice(1)
+-                                color: (sel && modelData !== "") ? Theme.background : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
++                                color: (sel && modelData !== "") ? Theme.onActive : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
+                             }
+                             HoverHandler { id: uH; cursorShape: Qt.PointingHandCursor }
+                             MouseArea { anchors.fill: parent; onClicked: if (card.taskData) KanbanService.patchTask(card.taskData.id, "urgency", modelData) }
 diff --git a/src/popups/dashboard_tabs/PlayerCard.qml b/src/popups/dashboard_tabs/PlayerCard.qml
 index f0db5e2..3fc57eb 100644
 --- a/src/popups/dashboard_tabs/PlayerCard.qml
@@ -1626,6 +1841,103 @@ index f0db5e2..3fc57eb 100644
                          height: Math.max(2, _amp * Math.round(32 * localScale))
                          radius: width / 2
                          color:  Qt.rgba(Theme.active.r, Theme.active.g, Theme.active.b, 0.25 + _amp * 0.65)
+diff --git a/src/popups/dashboard_tabs/stats/DashStats.qml b/src/popups/dashboard_tabs/stats/DashStats.qml
+index 82131a4..a0c08eb 100644
+--- a/src/popups/dashboard_tabs/stats/DashStats.qml
++++ b/src/popups/dashboard_tabs/stats/DashStats.qml
+@@ -85,7 +85,7 @@ Item {
+                     centerText:  mem.usagePercent + "%"
+                     bottomText:  mem.usedStr + " / " + mem.totalStr
+                     active:      true
+-                    accentColor: "#cba6f7"
++                    accentColor: "#B370FF"
+                 }
+             }
+ 
+@@ -101,7 +101,7 @@ Item {
+                     centerText:  gpu.igpu.freqPercent + "%"
+                     bottomText:  gpu.igpu.curMhz
+                     active:      true
+-                    accentColor: "#89dceb"
++                    accentColor: "#00E5FF"
+                 }
+             }
+ 
+@@ -117,7 +117,7 @@ Item {
+                     centerText:  gpu.dgpu.active ? (gpu.dgpu.usagePercent + "%") : "0%"
+                     bottomText:  gpu.dgpu.active ? (gpu.dgpu.usedVram + " / " + gpu.dgpu.totalVram) : ""
+                     active:      gpu.dgpu.active
+-                    accentColor: "#a6e3a1"
++                    accentColor: "#50FA7B"
+                 }
+             }
+         }
+diff --git a/src/popups/dashboard_tabs/stats/TempPanel.qml b/src/popups/dashboard_tabs/stats/TempPanel.qml
+index 006fb4b..543c531 100644
+--- a/src/popups/dashboard_tabs/stats/TempPanel.qml
++++ b/src/popups/dashboard_tabs/stats/TempPanel.qml
+@@ -30,9 +30,9 @@ Item {
+     property int           maxFanRpm:  5500
+ 
+     function tempColor(t) {
+-        if (t >= 90) return "#f38ba8"
+-        if (t >= 75) return "#f5c47a"
+-        if (t >= 60) return "#fab387"
++        if (t >= 90) return "#FF5555"
++        if (t >= 75) return "#FFC247"
++        if (t >= 60) return "#FF8C2B"
+         return Theme.active
+     }
+ 
+@@ -82,7 +82,7 @@ Item {
+                              : service.fan1Rpm + ""
+             bottomText:  "Fan 1"
+             active:      service.fan1Rpm > 0
+-            accentColor: "#89dceb"
++            accentColor: "#00E5FF"
+         }
+ 
+         Speedometer {
+@@ -95,7 +95,7 @@ Item {
+                              : service.fan2Rpm + ""
+             bottomText:  "Fan 2"
+             active:      service.fan2Rpm > 0
+-            accentColor: "#89dceb"
++            accentColor: "#00E5FF"
+         }
+     }
+ }
+diff --git a/src/popups/network/WifiNetworkRow.qml b/src/popups/network/WifiNetworkRow.qml
+index 4d7db71..d44bc12 100644
+--- a/src/popups/network/WifiNetworkRow.qml
++++ b/src/popups/network/WifiNetworkRow.qml
+@@ -91,7 +91,7 @@ Item {
+         border.color: netRow.isCurrent
+             ? Qt.rgba(Theme.active.r, Theme.active.g, Theme.active.b, 0.18)
+             : netRow.needsPassword
+-                ? Qt.rgba(245/255, 196/255, 122/255, 0.30)
++                ? Qt.rgba(1, 194/255, 71/255, 0.30)
+                 : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.06)
+         border.width: Math.max(1, Math.round(1 * localScale))
+         Behavior on color        { ColorAnimation { duration: Anim.color } }
+@@ -120,7 +120,7 @@ Item {
+                 visible: netRow.needsPassword && !netRow.isCurrent
+                 text: "Password required"
+                 font.pixelSize: Math.round(10 * localScale)
+-                color: Qt.rgba(245/255, 196/255, 122/255, 0.80)
++                color: Qt.rgba(1, 194/255, 71/255, 0.80)
+             }
+ 
+             Text {
+@@ -131,7 +131,7 @@ Item {
+                         ? "No Internet"
+                         : "Connected"
+                 font.pixelSize: Math.round(10 * localScale)
+-                color: NetworkService.connectivity === "full" ? Theme.active : Qt.rgba(245/255, 196/255, 122/255, 1.0)
++                color: NetworkService.connectivity === "full" ? Theme.active : Qt.rgba(1, 194/255, 71/255, 1.0)
+             }
+         }
+ 
 diff --git a/src/scripts/FanControl.sh b/src/scripts/FanControl.sh
 new file mode 100755
 index 0000000..fcc83a6
@@ -1769,6 +2081,23 @@ index 0000000..fcc83a6
 +        exit 1
 +        ;;
 +esac
+diff --git a/src/services/KanbanService.qml b/src/services/KanbanService.qml
+index f6ca996..8dce97a 100644
+--- a/src/services/KanbanService.qml
++++ b/src/services/KanbanService.qml
+@@ -181,9 +181,9 @@ Item {
+ 
+     // ── Urgency helpers ───────────────────────────────────────────────────────
+     function urgColor(u) {
+-        if (u === "high")   return "#f38ba8"
+-        if (u === "medium") return "#f9e2af"
+-        if (u === "low")    return "#a6e3a1"
++        if (u === "high")   return "#FF5555"
++        if (u === "medium") return "#FFD700"
++        if (u === "low")    return "#50FA7B"
+         return "transparent"
+     }
+     function _urgColor(u) { return urgColor(u) }
 diff --git a/src/services/WallpaperService.qml b/src/services/WallpaperService.qml
 index 862ddfd..eecd317 100644
 --- a/src/services/WallpaperService.qml
@@ -1800,6 +2129,19 @@ index 862ddfd..eecd317 100644
      }
  
      property Process borderUpdateProc: Process {
+diff --git a/src/services/config_tab/KeybindRowDelegate.qml b/src/services/config_tab/KeybindRowDelegate.qml
+index 91cc418..a9e387c 100644
+--- a/src/services/config_tab/KeybindRowDelegate.qml
++++ b/src/services/config_tab/KeybindRowDelegate.qml
+@@ -265,7 +265,7 @@ Item {
+                 color: _clrH.hovered ? Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.09) : "transparent"
+                 Behavior on color { ColorAnimation { duration: Anim.fast} }
+                 Text { anchors.centerIn: parent; text: "󰩺"; font.pixelSize: Math.round(11 * localScale)
+-                    color: _clrH.hovered ? "#ff4444" : Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.28) }
++                    color: _clrH.hovered ? "#FF5555" : Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.28) }
+                 HoverHandler { id: _clrH; cursorShape: Qt.PointingHandCursor }
+                 MouseArea {
+                     anchors.fill: parent
 diff --git a/src/services/home/QuickMediaWidget.qml b/src/services/home/QuickMediaWidget.qml
 index be60c65..ca07745 100644
 --- a/src/services/home/QuickMediaWidget.qml
@@ -2024,6 +2366,95 @@ index 53f99db..b30de4f 100644
      }
  
      property Process _saveConfigProc: Process {
+diff --git a/src/theme/ColorLoader.qml b/src/theme/ColorLoader.qml
+index 0a61af3..0f38d38 100644
+--- a/src/theme/ColorLoader.qml
++++ b/src/theme/ColorLoader.qml
+@@ -30,14 +30,14 @@ QtObject {
+     
+     property bool overrideMode: false
+ 
+-    // ── Parsed colors (with fallbacks matching original palette) ──────────────
+-    property color background: "#141311"
+-    property color active:     "#4a473c"
+-    property color text:       "#f0e5bb"
+-    property color subtext:    "#d3c9a1"
+-    property color icon:       "#e6e2dd"
+-    property color border:     "#ccc6b9"
+-    property color iconFont:   "#e6e2dd"
++    // ── Parsed colors (Thor palette until matugen writes one) ──────────────
++    property color background: "#0B0E14"
++    property color active:     "#FFD700"
++    property color text:       "#E2E8F0"
++    property color subtext:    "#A2B2C8"
++    property color icon:       "#E2E8F0"
++    property color border:     "#00B8D9"
++    property color iconFont:   "#FFD700"
+ 
+     // ── File watcher ──────────────────────────────────────────────────────────
+     property var _file: FileView {
+diff --git a/src/theme/Colors.qml b/src/theme/Colors.qml
+index 3770954..0c41677 100644
+--- a/src/theme/Colors.qml
++++ b/src/theme/Colors.qml
+@@ -34,19 +34,20 @@ QtObject {
+     // ── Colors — bound to loader, update automatically when matugen runs ──────
+     property color background: Qt.rgba(internalLoader.background.r, internalLoader.background.g, internalLoader.background.b, PrefsService.bgOpacity)
+     property color active:     internalLoader.active
++    readonly property color onActive: Qt.rgba(internalLoader.background.r, internalLoader.background.g, internalLoader.background.b, 1) // text on an active fill
+     property color text:       internalLoader.text
+     property color subtext:    internalLoader.subtext
+     property color icon:       internalLoader.icon
+     property color border:     internalLoader.border
+     property color iconFont:   internalLoader.iconFont
+-    property color error:      PrefsService.darkMode ? "#f87171" : "#cc0000"
++    property color error:      PrefsService.darkMode ? "#FF5555" : "#cc0000"
+     property color errorSolid: "#d9534f"
+     property color card:       PrefsService.darkMode ? Qt.rgba(1, 1, 1, 0.045) : Qt.rgba(0, 0, 0, 0.045)
+     property color cardHover:  PrefsService.darkMode ? Qt.rgba(1, 1, 1, 0.085) : Qt.rgba(0, 0, 0, 0.085)
+ 
+     // Network stats rate colors
+-    readonly property color netUpload:   PrefsService.darkMode ? "#90ef90" : "#15803d"
+-    readonly property color netDownload: PrefsService.darkMode ? "#a6d0f7" : "#1d4ed8"
++    readonly property color netUpload:   PrefsService.darkMode ? "#50FA7B" : "#15803d"
++    readonly property color netDownload: PrefsService.darkMode ? "#00E5FF" : "#1d4ed8"
+ 
+     // --- Workspace Visuals ---
+     property color wsBackground: "#20000000"
+@@ -54,5 +55,5 @@ QtObject {
+     property color wsOccupied:   Qt.rgba(text.r, text.g, text.b, 0.7)
+     property color wsEmpty:      Qt.rgba(text.r, text.g, text.b, 0.25)
+     property color wsOverlay:    Qt.rgba(background.r, background.g, background.b, 0.85)
+-    property color wsUrgent:     "#fa6b94" //active
++    property color wsUrgent:     "#FF5555" //active
+ }
+diff --git a/src/theme/Theme.qml b/src/theme/Theme.qml
+index f075057..5522e4a 100644
+--- a/src/theme/Theme.qml
++++ b/src/theme/Theme.qml
+@@ -27,6 +27,7 @@ QtObject {
+     // Colors
+     property color background: Colors.background
+     property color active:     Colors.active
++    readonly property color onActive: Colors.onActive
+     property color text:       Colors.text
+     property color subtext:    Colors.subtext
+     property color icon:       Colors.icon
+diff --git a/src/windows/BatteryWarning.qml b/src/windows/BatteryWarning.qml
+index cd64e5d..74d74ee 100644
+--- a/src/windows/BatteryWarning.qml
++++ b/src/windows/BatteryWarning.qml
+@@ -45,8 +45,8 @@ FloatingWindow {
+     onVisibleChanged: if (visible) autoClose.restart()
+ 
+     // ── Severity helpers ─────────────────────────────────────────────────────
+-    readonly property color accentColor: warnLevel <= 5  ? "#ff4444" :
+-                                         warnLevel <= 10 ? "#ff6b00" : "#ffcc00"
++    readonly property color accentColor: warnLevel <= 5  ? "#FF5555" :
++                                         warnLevel <= 10 ? "#FF8C2B" : "#FFD700"
+     readonly property string title:      warnLevel <= 5  ? "Critical Battery" :
+                                          warnLevel <= 10 ? "Very Low Battery"  : "Low Battery"
+     readonly property string message:    warnLevel <= 5
 diff --git a/src/windows/DynamicSurface.qml b/src/windows/DynamicSurface.qml
 index 888ca3d..6f98cfb 100644
 --- a/src/windows/DynamicSurface.qml
@@ -2234,3 +2665,55 @@ index d3fd7dd..8be2da0 100644
                  // The morphing unified screen frame
                  DynamicSurface {
                      screen: modelData
+diff --git a/src/windows/UpdatePopup.qml b/src/windows/UpdatePopup.qml
+index 1a7cd3a..2cb58ce 100644
+--- a/src/windows/UpdatePopup.qml
++++ b/src/windows/UpdatePopup.qml
+@@ -114,10 +114,10 @@ PanelWindow {
+             }
+             width:  Math.round(3 * localScale)
+             radius: Math.round(2 * localScale)
+-            color: UpdateService.updateSuccess      ? "#a6e3a1"
+-                 : UpdateService.hasConflict        ? "#f5c47a"
++            color: UpdateService.updateSuccess      ? "#50FA7B"
++                 : UpdateService.hasConflict        ? "#FFC247"
+                  : (UpdateService.lastError !== "" &&
+-                    !UpdateService.updating)        ? "#f38ba8"
++                    !UpdateService.updating)        ? "#FF5555"
+                  : Theme.active
+             Behavior on color { ColorAnimation { duration: Anim.normal} }
+         }
+@@ -163,10 +163,10 @@ PanelWindow {
+                         : UpdateService.hasConflict                        ? "󰙨"
+                         : UpdateService.lastError !== ""                   ? "󰅙"
+                         : "󰑓"
+-                    color: UpdateService.updateSuccess      ? "#a6e3a1"
+-                         : UpdateService.hasConflict        ? "#f5c47a"
++                    color: UpdateService.updateSuccess      ? "#50FA7B"
++                         : UpdateService.hasConflict        ? "#FFC247"
+                          : (UpdateService.lastError !== "" &&
+-                            !UpdateService.updating)        ? "#f38ba8"
++                            !UpdateService.updating)        ? "#FF5555"
+                          : Theme.active
+                     Behavior on color { ColorAnimation { duration: Anim.normal} }
+ 
+@@ -324,15 +324,15 @@ PanelWindow {
+                     Rectangle {
+                         width: Math.round(128 * localScale); height: Math.round(30 * localScale); radius: Math.round(8 * localScale)
+                         color: saH.hovered
+-                            ? Qt.rgba(245/255, 196/255, 122/255, 0.22)
+-                            : Qt.rgba(245/255, 196/255, 122/255, 0.10)
+-                        border.color: Qt.rgba(245/255, 196/255, 122/255, 0.38); border.width: 1
++                            ? Qt.rgba(1, 194/255, 71/255, 0.22)
++                            : Qt.rgba(1, 194/255, 71/255, 0.10)
++                        border.color: Qt.rgba(1, 194/255, 71/255, 0.38); border.width: 1
+                         Behavior on color { ColorAnimation { duration: Anim.color} }
+                         Text {
+                             anchors.centerIn: parent
+                             text:           "Stash & Update"
+                             font.pixelSize: Math.round(11 * localScale); font.weight: Font.Medium
+-                            color:          "#f5c47a"
++                            color:          "#FFC247"
+                         }
+                         HoverHandler { id: saH; cursorShape: Qt.PointingHandCursor }
+                         MouseArea { anchors.fill: parent; onClicked: UpdateService.stashAndUpdate() }

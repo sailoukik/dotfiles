@@ -7,6 +7,7 @@
 - Fan control module
 - Storm-colored music visualizer that no longer rebuilds its bars every frame, and no hidden scrolling titles (46% to 11% of a core while playing)
 - Living wallpaper with depth parallax, and idle detection for the saga
+- Thor palette across the bar and every panel: gold accents, cyan edges, and readable text on selected buttons
 - Muted notifications now leave the list once closed
 - Elder Futhark rune workspaces (needs `noto-fonts` for the runes)
 - Idle and lockscreen config, with screen-off fixed for Lua Hyprland
