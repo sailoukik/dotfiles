@@ -36,6 +36,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **🔨 Hammer Throw & Window Sounds**:
   Moving a window to another workspace throws it with a whoosh and a flash. Windows open with a metal clang and close with a fading rumble. All silent in Worthy Mode.
 
+* **📸 Lightning Screenshots (`Print`)**:
+  The screen freezes and lightning bolts leap from its corners to grip your selection, with a thunderclap on capture. Built with Quickshell, needs ImageMagick, and only runs while you are selecting. Falls back to `hyprshot` without Quickshell.
+
 * **✨ Electric Cyan Shadow Glow & Focus Dimming**:
   Active windows project an electric neon aura (`0x8800E5FF`, 24px range) that blooms smoothly onto the workspace, while inactive windows are subtly dimmed (`dim_strength = 0.08`) so your focused task commands total visual attention.
 
@@ -66,7 +69,7 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 * **🔊 Complete Tactile Audio Feedback**:
   Synthesized 44.1kHz sound effects wired into core desktop interactions:
   * **`thunder_strike.wav`**: Terminal launch strike.
-  * **`electric_snap.wav`**: High-frequency discharge on screenshots.
+  * **`electric_snap.wav`**: High-frequency discharge on whole-monitor screenshots.
   * **`mjolnir_strike.wav`**: Heavy metallic hammer strike on session lock.
 
 * **🎵 8-Stage Electric CAVA Visualizer**:
@@ -113,8 +116,9 @@ A competition-grade, immersive Linux desktop environment built on **Hyprland** w
 | `Super + 1` - `0` | Switch Workspace 1-10 |
 | `Super + Alt + 1` - `0` | **Hammer Throw**: Move Active Window to Workspace |
 | `Super + Ctrl + Arrows` | Resize Active Window |
-| `Print` | Snip Screenshot to Clipboard *(+ Electric Snap Sound)* |
-| `Super + Print` | Save Screenshot Area to `~/Pictures/Screenshots` |
+| `Print` | **Lightning Screenshot** to Clipboard *(Drag, Click a Window, or Enter for Full Screen)* |
+| `Super + Print` | Lightning Screenshot Saved to `~/Pictures/Screenshots` |
+| `Shift + Print` | Save the Whole Monitor |
 | `Super + L` | Lock Screen with Hyprlock *(+ Mjölnir Strike Sound)* |
 | `Super + Shift + S` | Toggle Thor Atmospheric Screen Shader |
 | `Super + Shift + O` | Toggle Odin's Sleep Battery Mode |
@@ -172,6 +176,7 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── senses.lua          # Window sounds and hammer throw
 │   │   └── uru.lua             # Metal window frame settings
 │   ├── assets/                 # Uru metal frame artwork
+│   ├── quickshell/storm_shot/  # Lightning screenshot overlay
 │   ├── shaders/                # 🌌 GLES 3.0 Post-Processing Shaders
 │   │   ├── thor_vibrance.frag  # Atmospheric color grading & storm vignette
 │   │   └── lightning_flash.frag# High-intensity 60ms thunder strobe
@@ -184,7 +189,7 @@ The installer lists any missing optional apps (it never installs packages itself
 │   │   ├── heimdall.py         # Window, clipboard and file search
 │   │   ├── storm_wallpaper.sh  # Time-of-day wallpapers
 │   │   ├── uru_borders.sh      # Build and load the metal frame plugin
-│   │   ├── screenshot.sh       # Sound-enhanced screenshot capture
+│   │   ├── screenshot.sh       # Screenshot capture and saving
 │   │   └── lock.sh             # Mjölnir sound-enhanced session lock
 │   ├── sounds/                 # 🔊 Synthesized 44.1kHz Audio Effects
 │   │   ├── thunder_strike.wav  # Dual-phase lightning boom & sub-bass rumble

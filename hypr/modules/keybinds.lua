@@ -52,6 +52,8 @@ hl.bind("SUPER + period", hl.dsp.exec_cmd("rofimoji --action copy"))
 hl.bind("Print", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/screenshot.sh region clipboard"))
 hl.bind("SUPER + Print", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/screenshot.sh region file"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/screenshot.sh output file"))
+-- The lightning screenshot overlay shows a frozen frame, so it must not animate in
+hl.layer_rule({ name = "storm-shot", match = { namespace = "storm-shot" }, no_anim = true })
 
 -- Lock Screen (Super + L, with Mjolnir strike audio cue)
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/hypr/scripts/lock.sh"))
