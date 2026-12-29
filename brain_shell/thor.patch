@@ -349,6 +349,39 @@ index ac7a15c..d3eb561 100644
 +    shadow_passes = 1
 +    shadow_size = 2
  }
+diff --git a/src/modules/Center/CenterContent.qml b/src/modules/Center/CenterContent.qml
+index 3b537dd..f6350bc 100644
+--- a/src/modules/Center/CenterContent.qml
++++ b/src/modules/Center/CenterContent.qml
+@@ -406,20 +406,22 @@ Item {
+ 							spacing:      barsArea._barSpacing
+ 
+ 							Repeater {
+-								model: root._bars
++								// A fixed count keeps the bars alive. Using the array itself as
++								// the model rebuilt all of them on every audio frame.
++								model: root._cavaBars
+ 								delegate: Item {
+-									required property int modelData
++									required property int index
+ 									width:  barsArea._barW
+ 									height: barsArea.height
+-									readonly property real _amp: modelData / 100.0
++									readonly property real _amp: (root._bars[index] ?? 0) / 100.0
+ 									Rectangle {
+ 										anchors.centerIn: parent
+ 										width:  barsArea._barW
+ 										height: Math.max(2, _amp * barsArea._maxBarH * 2)
+ 										radius: width / 2
+-										color:  Qt.rgba(
+-											Theme.active.r, Theme.active.g, Theme.active.b,
+-											0.28 + _amp * 0.72)
++										// Storm music: thunder blue, then lightning, gold on loud beats
++										color: _amp > 0.75 ? "#FFD700" : _amp > 0.45 ? "#9FF6FF"
++										     : _amp > 0.12 ? "#00E5FF" : "#2F6DA8"
+ 									}
+ 								}
+ 							}
 diff --git a/src/modules/Left/Workspaces.qml b/src/modules/Left/Workspaces.qml
 index fa5a1d5..acbb30a 100644
 --- a/src/modules/Left/Workspaces.qml
@@ -763,6 +796,19 @@ index 66424ef..0a815c3 100644
          Battery{ 
              localScale: root.localScale
              anchors.verticalCenter: parent.verticalCenter
+diff --git a/src/popups/MiniPlayer.qml b/src/popups/MiniPlayer.qml
+index f25d33d..1cb868d 100644
+--- a/src/popups/MiniPlayer.qml
++++ b/src/popups/MiniPlayer.qml
+@@ -176,7 +176,7 @@ Item {
+                         anchors.horizontalCenter: miniTitleMetrics.width <= parent.width ? parent.horizontalCenter : undefined
+                         NumberAnimation on x {
+                             id: miniMarquee
+-                            running: miniTitleMetrics.width > miniTitleText.parent.width && MediaService.isPlaying
++                            running: miniTitleMetrics.width > miniTitleText.parent.width && MediaService.isPlaying && miniTitleText.visible
+                             from: miniTitleText.parent.width
+                             to: -miniTitleMetrics.width
+                             duration: Math.max(0, (miniTitleMetrics.width + miniTitleText.parent.width) * 25)
 diff --git a/src/popups/NotificationToast.qml b/src/popups/NotificationToast.qml
 index 5dd7464..c35fbd0 100644
 --- a/src/popups/NotificationToast.qml
@@ -1548,6 +1594,37 @@ index bc5f8c3..81c2d35 100644
                      }
                  }
                  Text {
+diff --git a/src/popups/dashboard_tabs/PlayerCard.qml b/src/popups/dashboard_tabs/PlayerCard.qml
+index f0db5e2..3fc57eb 100644
+--- a/src/popups/dashboard_tabs/PlayerCard.qml
++++ b/src/popups/dashboard_tabs/PlayerCard.qml
+@@ -164,7 +164,7 @@ Item {
+                 anchors.horizontalCenter: titleMetrics.width <= parent.width ? parent.horizontalCenter : undefined
+                 NumberAnimation on x {
+                     id: marqueeAnim
+-                    running: titleMetrics.width > titleText.parent.width && root.isPlaying
++                    running: titleMetrics.width > titleText.parent.width && root.isPlaying && root.visible
+                     from: titleText.parent.width
+                     to: -titleMetrics.width
+                     duration: Math.max(0, (titleMetrics.width + titleText.parent.width) * 20)
+@@ -417,15 +417,14 @@ Item {
+             spacing: Math.round(2 * localScale)
+             readonly property real barW: Math.max(1, (parent.width - spacing * (root._cavaBars - 1)) / root._cavaBars)
+             Repeater {
+-                model: root._bars
++                model: CavaService.barCount // fixed, so bars are not rebuilt every frame
+                 delegate: Item {
+-                    required property int modelData
+                     required property int index
+                     width: parent.barW; height: Math.round(32 * localScale)
+                     Rectangle {
+                         anchors.bottom: parent.bottom
+                         width:  parent.width
+-                        readonly property real _amp: root.isPlaying ? (modelData / 100) : 0
++                        readonly property real _amp: root.isPlaying && root.visible ? ((root._bars[index] ?? 0) / 100) : 0
+                         height: Math.max(2, _amp * Math.round(32 * localScale))
+                         radius: width / 2
+                         color:  Qt.rgba(Theme.active.r, Theme.active.g, Theme.active.b, 0.25 + _amp * 0.65)
 diff --git a/src/scripts/FanControl.sh b/src/scripts/FanControl.sh
 new file mode 100755
 index 0000000..fcc83a6
@@ -1722,6 +1799,28 @@ index 862ddfd..eecd317 100644
      }
  
      property Process borderUpdateProc: Process {
+diff --git a/src/services/home/QuickMediaWidget.qml b/src/services/home/QuickMediaWidget.qml
+index be60c65..ca07745 100644
+--- a/src/services/home/QuickMediaWidget.qml
++++ b/src/services/home/QuickMediaWidget.qml
+@@ -160,7 +160,7 @@ Item {
+ 
+                     NumberAnimation on x {
+                         id: compactMarquee
+-                        running: compactTitleMetrics.width > compactTitleBox.width && MediaService.isPlaying
++                        running: compactTitleMetrics.width > compactTitleBox.width && MediaService.isPlaying && compactTitleBox.visible
+                         from: compactTitleBox.width
+                         to: -compactTitleMetrics.width
+                         duration: Math.max(1, (compactTitleMetrics.width + compactTitleBox.width) * 25)
+@@ -267,7 +267,7 @@ Item {
+ 
+                     NumberAnimation on x {
+                         id: expandedMarquee
+-                        running: expandedTitleMetrics.width > expandedTitleBox.width && MediaService.isPlaying
++                        running: expandedTitleMetrics.width > expandedTitleBox.width && MediaService.isPlaying && expandedTitleBox.visible
+                         from: expandedTitleBox.width
+                         to: -expandedTitleMetrics.width
+                         duration: Math.max(1, (expandedTitleMetrics.width + expandedTitleBox.width) * 20)
 diff --git a/src/services/system/FanControl.qml b/src/services/system/FanControl.qml
 index 084a401..002e09e 100644
 --- a/src/services/system/FanControl.qml
