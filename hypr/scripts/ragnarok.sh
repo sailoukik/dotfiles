@@ -40,6 +40,7 @@ border() {
 
 pulse() {
     local i
+    "$HYPR/scripts/thor_keys.py" alert # keyboard breathes red until restore
     for i in 1 2 3 4; do
         border "$RED" "$RED"; sleep 0.45
         border "$EMBER" "$RED"; sleep 0.45
@@ -48,7 +49,7 @@ pulse() {
 }
 
 # Reapplying the power mode also puts the Thor border colors back
-restore() { hyprctl eval "thor_alert = false" >/dev/null 2>&1; "$HYPR/scripts/power_mode.sh" reapply; }
+restore() { "$HYPR/scripts/thor_keys.py" calm; hyprctl eval "thor_alert = false" >/dev/null 2>&1; "$HYPR/scripts/power_mode.sh" reapply; }
 
 battery_alert() {
     local capacity status

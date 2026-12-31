@@ -9,6 +9,8 @@ FLASH_SHADER="$SHADER_DIR/lightning_flash.frag"
 CURRENT=$(hyprctl getoption decoration:screen_shader 2>/dev/null | grep "str:" | awk '{print $2}')
 [ "$CURRENT" = "[[EMPTY]]" ] && CURRENT="" # Hyprland's marker for no shader
 
+"$HOME/.config/hypr/scripts/thor_keys.py" flash & # Keyboard strikes too
+
 # Flash on
 hyprctl eval "hl.config({ decoration = { screen_shader = '$FLASH_SHADER' } })" >/dev/null 2>&1
 
